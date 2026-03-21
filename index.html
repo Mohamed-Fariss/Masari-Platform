@@ -1,0 +1,1501 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مساري - منصة التوجيه الذكية للطلبة المغاربة</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700;800;900&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      * {
+        font-family: "Tajawal", sans-serif;
+      }
+      .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      }
+      .gradient-bg-2 {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+      }
+      .gradient-bg-3 {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+      }
+      .glass {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+      }
+      .card-hover {
+        transition: all 0.3s ease;
+      }
+      .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      }
+      .animate-float {
+        animation: float 6s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0px);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+      .progress-ring {
+        transform: rotate(-90deg);
+      }
+      .subject-card {
+        transition: all 0.3s;
+      }
+      .subject-card:hover {
+        transform: scale(1.02);
+      }
+      .mentor-card {
+        transition: all 0.3s;
+      }
+      .mentor-card:hover {
+        transform: translateY(-3px);
+      }
+      .chat-bubble {
+        position: relative;
+      }
+      .chat-bubble::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        right: -10px;
+        width: 0;
+        height: 0;
+        border: 10px solid transparent;
+        border-left-color: #f3f4f6;
+        border-bottom: 0;
+        margin-bottom: -10px;
+      }
+      .chat-bubble-user::after {
+        right: auto;
+        left: -10px;
+        border-left-color: transparent;
+        border-right-color: #667eea;
+      }
+      .hide-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+      .hide-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+      }
+      .riasec-R {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+      }
+      .riasec-I {
+        background: linear-gradient(135deg, #4834d4, #686de0);
+      }
+      .riasec-A {
+        background: linear-gradient(135deg, #f9ca24, #f0932b);
+      }
+      .riasec-S {
+        background: linear-gradient(135deg, #6ab04c, #badc58);
+      }
+      .riasec-E {
+        background: linear-gradient(135deg, #e056fd, #eb4d4b);
+      }
+      .riasec-C {
+        background: linear-gradient(135deg, #22a6b3, #7ed6df);
+      }
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .slide-in {
+        animation: slideIn 0.3s ease-out;
+      }
+      @keyframes slideIn {
+        from {
+          transform: translateX(100%);
+        }
+        to {
+          transform: translateX(0);
+        }
+      }
+    </style>
+    <base target="_blank" />
+  </head>
+  <body class="bg-gray-50 text-gray-800">
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-gray-200">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex justify-between h-16 items-center">
+          <div class="flex items-center gap-2">
+            <div
+              class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold text-xl"
+            >
+              م
+            </div>
+            <span class="font-bold text-2xl text-gray-800">مساري</span>
+          </div>
+          <div class="hidden md:flex items-center gap-8">
+            <a
+              href="#home"
+              class="text-gray-600 hover:text-indigo-600 transition font-medium"
+              >الرئيسية</a
+            >
+            <a
+              href="#analysis"
+              class="text-gray-600 hover:text-indigo-600 transition font-medium"
+              >تحليل المواد</a
+            >
+            <a
+              href="#riasec"
+              class="text-gray-600 hover:text-indigo-600 transition font-medium"
+              >اختبار الميول</a
+            >
+            <a
+              href="#recommendations"
+              class="text-gray-600 hover:text-indigo-600 transition font-medium"
+              >التوصيات</a
+            >
+            <a
+              href="#mentorship"
+              class="text-gray-600 hover:text-indigo-600 transition font-medium"
+              >الإرشاد</a
+            >
+          </div>
+          <div class="flex items-center gap-4">
+            <button
+              onclick="toggleChat()"
+              class="relative p-2 text-gray-600 hover:text-indigo-600 transition"
+            >
+              <i class="fas fa-robot text-xl"></i>
+              <span
+                class="absolute top-0 right-0 w-3 h-3 bg-red-500 rounded-full animate-pulse"
+              ></span>
+            </button>
+            <button
+              onclick="showLogin()"
+              class="bg-indigo-600 text-white px-6 py-2 rounded-full hover:bg-indigo-700 transition font-medium"
+            >
+              تسجيل الدخول
+            </button>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="pt-32 pb-20 px-4">
+      <div class="max-w-7xl mx-auto">
+        <div class="grid md:grid-cols-2 gap-12 items-center">
+          <div class="text-right">
+            <div
+              class="inline-block px-4 py-2 bg-indigo-100 text-indigo-700 rounded-full text-sm font-medium mb-6"
+            >
+              <i class="fas fa-star mr-2"></i>منصة التوجيه الأولى في المغرب
+            </div>
+            <h1
+              class="text-5xl md:text-6xl font-bold text-gray-900 leading-tight mb-6"
+            >
+              اكتشف
+              <span class="text-transparent bg-clip-text gradient-bg"
+                >مسارك المهني</span
+              ><br />
+              بناءً على قدراتك
+            </h1>
+            <p class="text-xl text-gray-600 mb-8 leading-relaxed">
+              منصة ذكية تحلل أداءك في المواد الدراسية وتقترح عليك المسار الأنسب
+              لمهاراتك واهتماماتك باستخدام الذكاء الاصطناعي
+            </p>
+            <div class="flex gap-4">
+              <button
+                onclick="startAssessment()"
+                class="gradient-bg text-white px-8 py-4 rounded-full text-lg font-bold hover:shadow-lg hover:scale-105 transition transform"
+              >
+                ابدأ التحليل الآن <i class="fas fa-arrow-left mr-2"></i>
+              </button>
+              <button
+                onclick="showDemo()"
+                class="bg-white text-indigo-600 border-2 border-indigo-600 px-8 py-4 rounded-full text-lg font-bold hover:bg-indigo-50 transition"
+              >
+                شاهد العرض التوضيحي
+              </button>
+            </div>
+            <div class="mt-8 flex items-center gap-6 text-gray-500">
+              <div class="flex items-center gap-2">
+                <i class="fas fa-check-circle text-green-500"></i>
+                <span>+50,000 طالب</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i class="fas fa-check-circle text-green-500"></i>
+                <span>دقة 93%</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <i class="fas fa-check-circle text-green-500"></i>
+                <span>مجاني 100%</span>
+              </div>
+            </div>
+          </div>
+          <div class="relative">
+            <div
+              class="absolute inset-0 gradient-bg rounded-3xl opacity-20 blur-3xl"
+            ></div>
+            <div
+              class="relative bg-white rounded-3xl shadow-2xl p-6 animate-float"
+            >
+              <div class="flex justify-between items-center mb-6">
+                <h3 class="font-bold text-lg">تحليل الأداء الدراسي</h3>
+                <span class="text-green-500 font-medium">نشط</span>
+              </div>
+              <canvas id="heroChart" width="400" height="300"></canvas>
+              <div class="mt-6 grid grid-cols-3 gap-4 text-center">
+                <div class="bg-indigo-50 rounded-xl p-3">
+                  <div class="text-2xl font-bold text-indigo-600">85%</div>
+                  <div class="text-xs text-gray-600">الرياضيات</div>
+                </div>
+                <div class="bg-green-50 rounded-xl p-3">
+                  <div class="text-2xl font-bold text-green-600">92%</div>
+                  <div class="text-xs text-gray-600">الفيزياء</div>
+                </div>
+                <div class="bg-orange-50 rounded-xl p-3">
+                  <div class="text-2xl font-bold text-orange-600">78%</div>
+                  <div class="text-xs text-gray-600">اللغة العربية</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Grid -->
+    <section class="py-20 bg-white">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">مميزات المنصة</h2>
+          <p class="text-gray-600 text-lg">
+            كل ما تحتاجه لاتخاذ قرار مستنير حول مستقبلك الدراسي والمهني
+          </p>
+        </div>
+        <div class="grid md:grid-cols-3 gap-8">
+          <div
+            class="card-hover bg-gray-50 rounded-2xl p-8 border border-gray-100"
+          >
+            <div
+              class="w-14 h-14 gradient-bg rounded-xl flex items-center justify-center text-white text-2xl mb-6"
+            >
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">تحليل ذكي للمواد</h3>
+            <p class="text-gray-600 leading-relaxed">
+              حلل نقاط القوة والضعف في كل مادة دراسية مع توصيات مخصصة للتحسين
+            </p>
+          </div>
+          <div
+            class="card-hover bg-gray-50 rounded-2xl p-8 border border-gray-100"
+          >
+            <div
+              class="w-14 h-14 gradient-bg-2 rounded-xl flex items-center justify-center text-white text-2xl mb-6"
+            >
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">اختبار RIASEC</h3>
+            <p class="text-gray-600 leading-relaxed">
+              اكتشف شخصيتك المهنية بناءً على نموذج هولاند العالمي المعتمد
+            </p>
+          </div>
+          <div
+            class="card-hover bg-gray-50 rounded-2xl p-8 border border-gray-100"
+          >
+            <div
+              class="w-14 h-14 gradient-bg-3 rounded-xl flex items-center justify-center text-white text-2xl mb-6"
+            >
+              <i class="fas fa-users"></i>
+            </div>
+            <h3 class="text-xl font-bold mb-3">مرشدون متخصصون</h3>
+            <p class="text-gray-600 leading-relaxed">
+              تواصل مع طلاب جامعيين وخريجين للاستفادة من تجاربهم
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Subject Analysis Section -->
+    <section id="analysis" class="py-20 bg-gray-50">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">
+            تحليل المواد الدراسية
+          </h2>
+          <p class="text-gray-600">
+            أدخل مستواك في المواد لتحليل دقيق وخارطة تحسين مخصصة
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-8">
+          <!-- Input Form -->
+          <div class="bg-white rounded-2xl shadow-lg p-8">
+            <h3 class="text-2xl font-bold mb-6 flex items-center gap-2">
+              <i class="fas fa-calculator text-indigo-600"></i>
+              أدخل درجاتك
+            </h3>
+            <div class="space-y-4" id="subjectsForm">
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">الرياضيات</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="15"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('math', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="math-score"
+                    >15/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="math-percent"
+                    >75%</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">الفيزياء</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="17"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('physics', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="physics-score"
+                    >17/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="physics-percent"
+                    >85%</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">العلوم الحياتية</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="12"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('biology', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="biology-score"
+                    >12/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="biology-percent"
+                    >60%</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">اللغة العربية</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="14"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('arabic', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="arabic-score"
+                    >14/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="arabic-percent"
+                    >70%</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">اللغة الفرنسية</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="10"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('french', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="french-score"
+                    >10/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="french-percent"
+                    >50%</span
+                  >
+                </div>
+              </div>
+
+              <div
+                class="subject-card bg-gray-50 p-4 rounded-xl border border-gray-200"
+              >
+                <div class="flex justify-between items-center mb-2">
+                  <label class="font-bold text-gray-700">الفلسفة</label>
+                  <span class="text-sm text-gray-500">من 20</span>
+                </div>
+                <input
+                  type="range"
+                  min="0"
+                  max="20"
+                  value="16"
+                  class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                  oninput="updateSubject('philosophy', this.value)"
+                />
+                <div class="flex justify-between mt-2">
+                  <span class="text-indigo-600 font-bold" id="philosophy-score"
+                    >16/20</span
+                  >
+                  <span class="text-sm text-gray-500" id="philosophy-percent"
+                    >80%</span
+                  >
+                </div>
+              </div>
+            </div>
+
+            <button
+              onclick="analyzeSubjects()"
+              class="w-full mt-6 gradient-bg text-white py-4 rounded-xl font-bold text-lg hover:shadow-lg transition"
+            >
+              <i class="fas fa-analytics mr-2"></i>حلل الآن
+            </button>
+          </div>
+
+          <!-- Analysis Results -->
+          <div class="bg-white rounded-2xl shadow-lg p-8" id="analysisResults">
+            <h3 class="text-2xl font-bold mb-6 flex items-center gap-2">
+              <i class="fas fa-chart-pie text-indigo-600"></i>
+              نتائج التحليل
+            </h3>
+            <div class="space-y-6">
+              <div
+                class="bg-green-50 border-r-4 border-green-500 p-4 rounded-lg"
+              >
+                <h4 class="font-bold text-green-800 mb-2">
+                  <i class="fas fa-check-circle ml-2"></i>نقاط القوة
+                </h4>
+                <p class="text-green-700" id="strengths">
+                  الفيزياء (85%)، الفلسفة (80%) - تظهر قدرات تحليلية وتفكير نقدي
+                  قوية
+                </p>
+              </div>
+
+              <div class="bg-red-50 border-r-4 border-red-500 p-4 rounded-lg">
+                <h4 class="font-bold text-red-800 mb-2">
+                  <i class="fas fa-exclamation-triangle ml-2"></i>نقاط تحتاج
+                  تحسين
+                </h4>
+                <p class="text-red-700" id="weaknesses">
+                  اللغة الفرنسية (50%)، العلوم الحياتية (60%) - يجب العمل على
+                  تحسين المستوى
+                </p>
+              </div>
+
+              <div class="bg-blue-50 border-r-4 border-blue-500 p-4 rounded-lg">
+                <h4 class="font-bold text-blue-800 mb-2">
+                  <i class="fas fa-lightbulb ml-2"></i>التوصيات
+                </h4>
+                <ul class="text-blue-700 space-y-2" id="recommendations-list">
+                  <li>• التركيز على شعبة العلوم الرياضية (A) أو (B)</li>
+                  <li>
+                    • الابتعاد عن الشعب التي تتطلب مستوى عالياً في اللغة
+                    الفرنسية
+                  </li>
+                  <li>• التفكير في مسارات الهندسة أو الفلسفة</li>
+                </ul>
+              </div>
+
+              <div class="mt-6">
+                <canvas id="radarChart" width="400" height="300"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIASEC Test Section -->
+    <section id="riasec" class="py-20 bg-white">
+      <div class="max-w-5xl mx-auto px-4">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">
+            اختبار الميول المهنية (RIASEC)
+          </h2>
+          <p class="text-gray-600">
+            اكتشف شخصيتك المهنية بناءً على نموذج هولاند المعتمد عالمياً
+          </p>
+        </div>
+
+        <div
+          id="riasec-container"
+          class="bg-white rounded-3xl shadow-2xl overflow-hidden"
+        >
+          <!-- Progress Bar -->
+          <div class="bg-gray-100 h-2">
+            <div
+              id="progress-bar"
+              class="gradient-bg h-full transition-all duration-500"
+              style="width: 0%"
+            ></div>
+          </div>
+
+          <!-- Question Container -->
+          <div class="p-8 md:p-12">
+            <div id="question-container" class="fade-in">
+              <div class="text-center mb-8">
+                <span class="text-indigo-600 font-bold text-lg"
+                  >السؤال <span id="current-q">1</span> من
+                  <span id="total-q">12</span></span
+                >
+              </div>
+              <h3
+                id="question-text"
+                class="text-2xl md:text-3xl font-bold text-center mb-8 leading-relaxed"
+              >
+                هل تستمتع بالعمل اليدوي واستخدام الأدوات؟
+              </h3>
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <button
+                  onclick="answerQuestion(1)"
+                  class="p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-center group"
+                >
+                  <div class="text-3xl mb-2 group-hover:scale-110 transition">
+                    😍
+                  </div>
+                  <div class="font-bold text-gray-700">أحب ذلك جداً</div>
+                </button>
+                <button
+                  onclick="answerQuestion(0.75)"
+                  class="p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-center group"
+                >
+                  <div class="text-3xl mb-2 group-hover:scale-110 transition">
+                    🙂
+                  </div>
+                  <div class="font-bold text-gray-700">أحبه</div>
+                </button>
+                <button
+                  onclick="answerQuestion(0.5)"
+                  class="p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-center group"
+                >
+                  <div class="text-3xl mb-2 group-hover:scale-110 transition">
+                    😐
+                  </div>
+                  <div class="font-bold text-gray-700">محايد</div>
+                </button>
+                <button
+                  onclick="answerQuestion(0)"
+                  class="p-6 rounded-2xl border-2 border-gray-200 hover:border-indigo-500 hover:bg-indigo-50 transition text-center group"
+                >
+                  <div class="text-3xl mb-2 group-hover:scale-110 transition">
+                    😒
+                  </div>
+                  <div class="font-bold text-gray-700">لا أحبه</div>
+                </button>
+              </div>
+            </div>
+
+            <!-- Results Container (Hidden initially) -->
+            <div id="riasec-results" class="hidden">
+              <div class="text-center mb-8">
+                <h3 class="text-3xl font-bold mb-4">
+                  نتيجة تحليل شخصيتك المهنية
+                </h3>
+                <div
+                  class="inline-block px-6 py-3 bg-indigo-100 text-indigo-700 rounded-full text-xl font-bold"
+                >
+                  كودك: <span id="holland-code">RIA</span>
+                </div>
+              </div>
+
+              <div class="grid md:grid-cols-2 gap-8 mb-8">
+                <div>
+                  <canvas id="riasecChart" width="400" height="400"></canvas>
+                </div>
+                <div class="space-y-4">
+                  <div id="type-descriptions"></div>
+                </div>
+              </div>
+
+              <div class="bg-gray-50 rounded-2xl p-6">
+                <h4 class="font-bold text-xl mb-4">المسارات المقترحة لك:</h4>
+                <div
+                  id="career-suggestions"
+                  class="grid md:grid-cols-3 gap-4"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mentorship Section -->
+    <section id="mentorship" class="py-20 bg-gray-50">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="text-center mb-12">
+          <h2 class="text-4xl font-bold text-gray-900 mb-4">
+            تواصل مع المرشدين
+          </h2>
+          <p class="text-gray-600">
+            استفد من تجارب طلاب وخريجين في مختلف المسارات
+          </p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6">
+          <div
+            class="mentor-card bg-white rounded-2xl shadow-lg overflow-hidden"
+          >
+            <div class="h-32 gradient-bg"></div>
+            <div class="px-6 pb-6">
+              <div class="relative -top-12 mb-[-30px]">
+                <img
+                  src="https://i.pravatar.cc/150?img=11"
+                  alt="mentor"
+                  class="w-24 h-24 rounded-full border-4 border-white shadow-lg mx-auto"
+                />
+              </div>
+              <div class="text-center pt-12">
+                <h3 class="font-bold text-xl">أحمد المراكشي</h3>
+                <p class="text-indigo-600 font-medium">
+                  مهندس برمجيات - Google
+                </p>
+                <p class="text-gray-500 text-sm mt-2">
+                  خريج المدرسة المحمدية للمهندسين
+                </p>
+                <div class="flex justify-center gap-2 mt-3">
+                  <span
+                    class="px-3 py-1 bg-blue-100 text-blue-600 rounded-full text-xs"
+                    >CPGE</span
+                  >
+                  <span
+                    class="px-3 py-1 bg-green-100 text-green-600 rounded-full text-xs"
+                    >MPI</span
+                  >
+                </div>
+                <button
+                  onclick="connectMentor('ahmed')"
+                  class="mt-4 w-full bg-indigo-600 text-white py-2 rounded-lg hover:bg-indigo-700 transition"
+                >
+                  <i class="fas fa-comments ml-2"></i>تواصل
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="mentor-card bg-white rounded-2xl shadow-lg overflow-hidden"
+          >
+            <div class="h-32 gradient-bg-2"></div>
+            <div class="px-6 pb-6">
+              <div class="relative -top-12 mb-[-30px]">
+                <img
+                  src="https://i.pravatar.cc/150?img=5"
+                  alt="mentor"
+                  class="w-24 h-24 rounded-full border-4 border-white shadow-lg mx-auto"
+                />
+              </div>
+              <div class="text-center pt-12">
+                <h3 class="font-bold text-xl">سارة الفاسية</h3>
+                <p class="text-pink-600 font-medium">طبيبة أسنان</p>
+                <p class="text-gray-500 text-sm mt-2">
+                  خريجة كلية طب الأسنان - الرباط
+                </p>
+                <div class="flex justify-center gap-2 mt-3">
+                  <span
+                    class="px-3 py-1 bg-purple-100 text-purple-600 rounded-full text-xs"
+                    >PC</span
+                  >
+                  <span
+                    class="px-3 py-1 bg-red-100 text-red-600 rounded-full text-xs"
+                    >طب</span
+                  >
+                </div>
+                <button
+                  onclick="connectMentor('sara')"
+                  class="mt-4 w-full bg-pink-600 text-white py-2 rounded-lg hover:bg-pink-700 transition"
+                >
+                  <i class="fas fa-comments ml-2"></i>تواصل
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="mentor-card bg-white rounded-2xl shadow-lg overflow-hidden"
+          >
+            <div class="h-32 gradient-bg-3"></div>
+            <div class="px-6 pb-6">
+              <div class="relative -top-12 mb-[-30px]">
+                <img
+                  src="https://i.pravatar.cc/150?img=3"
+                  alt="mentor"
+                  class="w-24 h-24 rounded-full border-4 border-white shadow-lg mx-auto"
+                />
+              </div>
+              <div class="text-center pt-12">
+                <h3 class="font-bold text-xl">يوسف التطواني</h3>
+                <p class="text-cyan-600 font-medium">محامٍ دولي</p>
+                <p class="text-gray-500 text-sm mt-2">
+                  خريج كلية الحقوق - طنجة
+                </p>
+                <div class="flex justify-center gap-2 mt-3">
+                  <span
+                    class="px-3 py-1 bg-yellow-100 text-yellow-600 rounded-full text-xs"
+                    >آداب</span
+                  >
+                  <span
+                    class="px-3 py-1 bg-indigo-100 text-indigo-600 rounded-full text-xs"
+                    >قانون</span
+                  >
+                </div>
+                <button
+                  onclick="connectMentor('youssef')"
+                  class="mt-4 w-full bg-cyan-600 text-white py-2 rounded-lg hover:bg-cyan-700 transition"
+                >
+                  <i class="fas fa-comments ml-2"></i>تواصل
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AI Chat Widget -->
+    <div
+      id="chat-widget"
+      class="fixed bottom-24 left-4 w-96 bg-white rounded-2xl shadow-2xl transform translate-y-[150%] transition-transform duration-300 z-50 overflow-hidden hidden"
+    >
+      <div class="gradient-bg p-4 text-white flex justify-between items-center">
+        <div class="flex items-center gap-2">
+          <div
+            class="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center"
+          >
+            <i class="fas fa-robot"></i>
+          </div>
+          <div>
+            <h4 class="font-bold">مساعد مساري</h4>
+            <p class="text-xs opacity-80">ذكاء اصطناعي للتوجيه</p>
+          </div>
+        </div>
+        <button onclick="toggleChat()" class="text-white hover:text-gray-200">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div
+        id="chat-messages"
+        class="h-96 overflow-y-auto p-4 space-y-4 bg-gray-50"
+      >
+        <div
+          class="chat-bubble bg-gray-100 p-3 rounded-2xl rounded-br-none text-sm"
+        >
+          مرحباً! أنا مساعدك الذكي للتوجيه. كيف يمكنني مساعدتك في اختيار مسارك
+          الدراسي؟
+        </div>
+      </div>
+      <div class="p-4 bg-white border-t">
+        <div class="flex gap-2">
+          <input
+            type="text"
+            id="chat-input"
+            placeholder="اكتب سؤالك..."
+            class="flex-1 border border-gray-300 rounded-full px-4 py-2 focus:outline-none focus:border-indigo-500"
+          />
+          <button
+            onclick="sendMessage()"
+            class="w-10 h-10 gradient-bg text-white rounded-full flex items-center justify-center hover:shadow-lg transition"
+          >
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-12">
+      <div class="max-w-7xl mx-auto px-4">
+        <div class="grid md:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center gap-2 mb-4">
+              <div
+                class="w-10 h-10 gradient-bg rounded-xl flex items-center justify-center text-white font-bold"
+              >
+                م
+              </div>
+              <span class="font-bold text-2xl">مساري</span>
+            </div>
+            <p class="text-gray-400">
+              منصة التوجيه الذكية الأولى للطلبة المغاربة
+            </p>
+          </div>
+          <div>
+            <h4 class="font-bold mb-4">روابط سريعة</h4>
+            <ul class="space-y-2 text-gray-400">
+              <li>
+                <a href="#" class="hover:text-white transition">عن المنصة</a>
+              </li>
+              <li>
+                <a href="#" class="hover:text-white transition"
+                  >كيفية الاستخدام</a
+                >
+              </li>
+              <li>
+                <a href="#" class="hover:text-white transition"
+                  >الأسئلة الشائعة</a
+                >
+              </li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold mb-4">تواصل معنا</h4>
+            <ul class="space-y-2 text-gray-400">
+              <li><i class="fas fa-envelope ml-2"></i>contact@massari.ma</li>
+              <li><i class="fas fa-phone ml-2"></i>+212 5XX-XXXXXX</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-bold mb-4">تابعنا</h4>
+            <div class="flex gap-4">
+              <a
+                href="#"
+                class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition"
+              >
+                <i class="fab fa-facebook-f"></i>
+              </a>
+              <a
+                href="#"
+                class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition"
+              >
+                <i class="fab fa-instagram"></i>
+              </a>
+              <a
+                href="#"
+                class="w-10 h-10 bg-gray-800 rounded-full flex items-center justify-center hover:bg-indigo-600 transition"
+              >
+                <i class="fab fa-linkedin-in"></i>
+              </a>
+            </div>
+          </div>
+        </div>
+        <div
+          class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500"
+        >
+          <p>© 2024 مساري - جميع الحقوق محفوظة</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="fixed inset-0 bg-black/80 z-[100] flex items-center justify-center backdrop-blur-md">
+      <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 transform transition-all">
+        <div class="flex justify-between items-center mb-6">
+          <h3 class="text-2xl font-bold text-gray-900">تسجيل الدخول / إنشاء حساب</h3>
+        </div>
+        
+        <form id="login-form" onsubmit="submitLogin(event)">
+          <div class="space-y-4">
+            <!-- Name Field -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">الاسم الكامل</label>
+              <input type="text" id="login-name" required placeholder="أدخل اسمك الكامل" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition">
+            </div>
+            
+            <!-- Educational Level Field -->
+            <div>
+              <label class="block text-sm font-bold text-gray-700 mb-1">المستوى الدراسي</label>
+              <select id="login-level" required onchange="handleLevelChange()" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition appearance-none bg-white font-medium">
+                <option value="">-- اختر مستواك --</option>
+                <option value="1">1_المستوى الابتدائي</option>
+                <option value="2">2_المستوى الاعدادي</option>
+                <option value="3">3_المستوى الثانوي</option>
+                <option value="4">4_المستوى الجامعي</option>
+              </select>
+            </div>
+            
+            <!-- Track Field -->
+            <div id="track-container" class="hidden">
+              <label class="block text-sm font-bold text-gray-700 mb-1">الشعبة</label>
+              <select id="login-track" class="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition appearance-none bg-white font-medium">
+                <!-- Options will be populated dynamically -->
+              </select>
+            </div>
+          </div>
+          
+          <button type="submit" id="login-submit-btn" class="w-full mt-8 gradient-bg text-white py-3 rounded-xl font-bold text-lg hover:shadow-lg transition flex justify-center items-center gap-2">
+            <span>تسجيل</span>
+            <i class="fas fa-sign-in-alt"></i>
+          </button>
+        </form>
+        
+        <div id="login-message" class="hidden mt-4 text-center text-sm font-bold p-3 rounded-xl">
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Data
+      const subjects = {
+        math: { name: "الرياضيات", score: 15, max: 20 },
+        physics: { name: "الفيزياء", score: 17, max: 20 },
+        biology: { name: "العلوم الحياتية", score: 12, max: 20 },
+        arabic: { name: "اللغة العربية", score: 14, max: 20 },
+        french: { name: "اللغة الفرنسية", score: 10, max: 20 },
+        philosophy: { name: "الفلسفة", score: 16, max: 20 },
+      };
+
+      const riasecQuestions = [
+        { text: "هل تستمتع بالعمل اليدوي واستخدام الأدوات؟", type: "R" },
+        { text: "هل تحب حل الألغاز والمسائل الرياضية المعقدة؟", type: "I" },
+        { text: "هل تستمتع بالرسم أو الكتابة الإبداعية؟", type: "A" },
+        { text: "هل تحب مساعدة الآخرين وتعليمهم؟", type: "S" },
+        { text: "هل تستمتع بقيادة الفرق وإدارة المشاريع؟", type: "E" },
+        { text: "هل تفضل العمل المنظم والمهام الدقيقة؟", type: "C" },
+        { text: "هل تحب العمل في الهواء الطلق والأنشطة الرياضية؟", type: "R" },
+        { text: "هل تستمتع بالبحث العلمي والتجارب؟", type: "I" },
+        { text: "هل تحب التصميم والأعمال الفنية؟", type: "A" },
+        { text: "هل تجد نفسك تستمع جيداً للآخرين؟", type: "S" },
+        { text: "هل تحب التفاوض وإقناع الآخرين؟", type: "E" },
+        { text: "هل تفضل العمل مع الأرقام والبيانات؟", type: "C" },
+      ];
+
+      let currentQuestion = 0;
+      let riasecScores = { R: 0, I: 0, A: 0, S: 0, E: 0, C: 0 };
+      let radarChart = null;
+      let riasecChart = null;
+
+      // Initialize
+      document.addEventListener("DOMContentLoaded", function () {
+        initHeroChart();
+        initRadarChart();
+        checkLoginStatus();
+      });
+
+      function checkLoginStatus() {
+        const storedName = localStorage.getItem('masari_user_name');
+        if (storedName) {
+            hideLoginModal();
+            updateLoginButtonName(storedName);
+        } else {
+            // Force modal to show, prevent background scroll
+            document.body.style.overflow = 'hidden';
+            document.getElementById('login-modal').classList.remove('hidden');
+            document.getElementById('login-modal').classList.add('flex');
+        }
+      }
+
+      function updateLoginButtonName(name) {
+        const topLoginBtn = document.querySelector('nav button.bg-indigo-600') || document.querySelector('nav button.bg-green-600');
+        if (topLoginBtn) {
+          topLoginBtn.innerHTML = '<i class="fas fa-user mr-2"></i> ' + name;
+          topLoginBtn.classList.add('bg-green-600');
+          topLoginBtn.classList.remove('bg-indigo-600', 'hover:bg-indigo-700');
+        }
+      }
+
+      // Hero Chart
+      function initHeroChart() {
+        const ctx = document.getElementById("heroChart").getContext("2d");
+        new Chart(ctx, {
+          type: "bar",
+          data: {
+            labels: ["الرياضيات", "الفيزياء", "العربية", "الفرنسية"],
+            datasets: [
+              {
+                label: "المستوى",
+                data: [85, 92, 78, 65],
+                backgroundColor: ["#667eea", "#48bb78", "#ed8936", "#e53e3e"],
+                borderRadius: 8,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100 },
+            },
+          },
+        });
+      }
+
+      // Radar Chart
+      function initRadarChart() {
+        const ctx = document.getElementById("radarChart").getContext("2d");
+        radarChart = new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: [
+              "الرياضيات",
+              "الفيزياء",
+              "العلوم",
+              "العربية",
+              "الفرنسية",
+              "الفلسفة",
+            ],
+            datasets: [
+              {
+                label: "مستواك الحالي",
+                data: [75, 85, 60, 70, 50, 80],
+                backgroundColor: "rgba(102, 126, 234, 0.2)",
+                borderColor: "#667eea",
+                pointBackgroundColor: "#667eea",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 100,
+              },
+            },
+          },
+        });
+      }
+
+      // Subject Analysis
+      function updateSubject(subject, value) {
+        subjects[subject].score = parseInt(value);
+        const percent = Math.round((value / 20) * 100);
+        document.getElementById(`${subject}-score`).textContent = `${value}/20`;
+        document.getElementById(`${subject}-percent`).textContent =
+          `${percent}%`;
+      }
+
+      function analyzeSubjects() {
+        const data = Object.values(subjects).map((s) =>
+          Math.round((s.score / s.max) * 100),
+        );
+        radarChart.data.datasets[0].data = data;
+        radarChart.update();
+
+        // Update analysis
+        const sorted = Object.entries(subjects).sort(
+          (a, b) => b[1].score - a[1].score,
+        );
+        const strengths = sorted
+          .slice(0, 2)
+          .map(
+            ([k, v]) => `${v.name} (${Math.round((v.score / v.max) * 100)}%)`,
+          )
+          .join("، ");
+        const weaknesses = sorted
+          .slice(-2)
+          .map(
+            ([k, v]) => `${v.name} (${Math.round((v.score / v.max) * 100)}%)`,
+          )
+          .join("، ");
+
+        document.getElementById("strengths").textContent =
+          `${strengths} - تظهر قدرات تحليلية قوية`;
+        document.getElementById("weaknesses").textContent =
+          `${weaknesses} - يجب العمل على تحسين المستوى`;
+
+        // Scroll to results
+        document
+          .getElementById("analysisResults")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      // RIASEC Test
+      function answerQuestion(value) {
+        const type = riasecQuestions[currentQuestion].type;
+        riasecScores[type] += value;
+
+        currentQuestion++;
+        if (currentQuestion < riasecQuestions.length) {
+          updateQuestion();
+        } else {
+          showRiasecResults();
+        }
+      }
+
+      function updateQuestion() {
+        const q = riasecQuestions[currentQuestion];
+        document.getElementById("question-text").textContent = q.text;
+        document.getElementById("current-q").textContent = currentQuestion + 1;
+        document.getElementById("progress-bar").style.width =
+          `${((currentQuestion + 1) / riasecQuestions.length) * 100}%`;
+
+        // Re-trigger animation
+        const container = document.getElementById("question-container");
+        container.classList.remove("fade-in");
+        void container.offsetWidth;
+        container.classList.add("fade-in");
+      }
+
+      function showRiasecResults() {
+        document.getElementById("question-container").classList.add("hidden");
+        document.getElementById("riasec-results").classList.remove("hidden");
+        document.getElementById("progress-bar").style.width = "100%";
+
+        // Calculate Holland Code
+        const sorted = Object.entries(riasecScores).sort((a, b) => b[1] - a[1]);
+        const code = sorted
+          .slice(0, 3)
+          .map((x) => x[0])
+          .join("");
+        document.getElementById("holland-code").textContent = code;
+
+        // Create chart
+        const ctx = document.getElementById("riasecChart").getContext("2d");
+        riasecChart = new Chart(ctx, {
+          type: "radar",
+          data: {
+            labels: [
+              "واقعي (R)",
+              "استقصائي (I)",
+              "فني (A)",
+              "اجتماعي (S)",
+              "مغامر (E)",
+              "تقليدي (C)",
+            ],
+            datasets: [
+              {
+                label: "نسبة التطابق",
+                data: [
+                  (riasecScores.R / 2) * 100,
+                  (riasecScores.I / 2) * 100,
+                  (riasecScores.A / 2) * 100,
+                  (riasecScores.S / 2) * 100,
+                  (riasecScores.E / 2) * 100,
+                  (riasecScores.C / 2) * 100,
+                ],
+                backgroundColor: "rgba(102, 126, 234, 0.2)",
+                borderColor: "#667eea",
+                pointBackgroundColor: "#667eea",
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            scales: {
+              r: {
+                beginAtZero: true,
+                max: 100,
+              },
+            },
+          },
+        });
+
+        // Type descriptions
+        const descriptions = {
+          R: {
+            name: "واقعي",
+            desc: "تحب العمل العملي والأدوات",
+            color: "riasec-R",
+          },
+          I: {
+            name: "استقصائي",
+            desc: "تحب التحليل والبحث العلمي",
+            color: "riasec-I",
+          },
+          A: { name: "فني", desc: "تميل للإبداع والتصميم", color: "riasec-A" },
+          S: {
+            name: "اجتماعي",
+            desc: "تحب مساعدة وتعليم الآخرين",
+            color: "riasec-S",
+          },
+          E: {
+            name: "مغامر",
+            desc: "قائد طبيعي وتحب الأعمال",
+            color: "riasec-E",
+          },
+          C: {
+            name: "تقليدي",
+            desc: "منظم وتحب الدقة والترتيب",
+            color: "riasec-C",
+          },
+        };
+
+        let descHtml = "";
+        sorted.slice(0, 3).forEach(([type, score], idx) => {
+          const d = descriptions[type];
+          descHtml += `
+                    <div class="flex items-center gap-3 p-3 rounded-xl ${d.color} text-white">
+                        <div class="text-2xl font-bold">#${idx + 1}</div>
+                        <div>
+                            <div class="font-bold">${d.name}</div>
+                            <div class="text-sm opacity-90">${d.desc}</div>
+                        </div>
+                    </div>
+                `;
+        });
+        document.getElementById("type-descriptions").innerHTML = descHtml;
+
+        // Career suggestions
+        const careers = {
+          RIA: ["هندسة الميكانيك", "هندسة الطيران", "التصميم الصناعي"],
+          IAS: ["طبيب", "باحث علمي", "صيدلي"],
+          ASE: ["مهندس معماري", "مصمم داخلي", "مدير مشاريع"],
+          SEC: ["محاسب", "مدير أعمال", "موارد بشرية"],
+          SRC: ["ممرض", "معلم", "أخصائي نفسي"],
+        };
+
+        const suggested = careers[code] || ["مهندس", "طبيب", "محامي"];
+        document.getElementById("career-suggestions").innerHTML = suggested
+          .map(
+            (c) => `
+                <div class="bg-white p-4 rounded-xl border-2 border-indigo-100 text-center hover:border-indigo-500 transition cursor-pointer">
+                    <i class="fas fa-briefcase text-3xl text-indigo-600 mb-2"></i>
+                    <div class="font-bold">${c}</div>
+                </div>
+            `,
+          )
+          .join("");
+      }
+
+      // Chat
+      function toggleChat() {
+        const chat = document.getElementById("chat-widget");
+        if (chat.classList.contains("hidden")) {
+          chat.classList.remove("hidden");
+          setTimeout(() => {
+            chat.classList.remove("translate-y-[150%]");
+          }, 10);
+        } else {
+          chat.classList.add("translate-y-[150%]");
+          setTimeout(() => {
+            chat.classList.add("hidden");
+          }, 300);
+        }
+      }
+
+      function sendMessage() {
+        const input = document.getElementById("chat-input");
+        const message = input.value.trim();
+        if (!message) return;
+
+        const messagesDiv = document.getElementById("chat-messages");
+
+        // User message
+        messagesDiv.innerHTML += `
+                <div class="chat-bubble chat-bubble-user bg-indigo-600 text-white p-3 rounded-2xl rounded-bl-none text-sm mr-auto ml-0 max-w-[80%]">
+                    ${message}
+                </div>
+            `;
+
+        input.value = "";
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+        // Bot response
+        setTimeout(() => {
+          const responses = [
+            "بناءً على اهتماماتك، أنصحك بالتفكير في شعبة العلوم الرياضية.",
+            "يمكنك تحسين مستواك في الفيزياء من خلال التمرن على التمارين العملية.",
+            "الهندسة المدنية تتطلب قوة في الرياضيات والفيزياء. هل تحب هذين المجالين؟",
+            "أنصحك بالتواصل مع أحد مرشدينا المتخصصين في المجال الذي يهمك.",
+          ];
+          const response =
+            responses[Math.floor(Math.random() * responses.length)];
+
+          messagesDiv.innerHTML += `
+                    <div class="chat-bubble bg-gray-100 p-3 rounded-2xl rounded-br-none text-sm max-w-[80%]">
+                        ${response}
+                    </div>
+                `;
+          messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }, 1000);
+      }
+
+      function connectMentor(name) {
+        alert(`سيتم توجيهك إلى صفحة المرشج ${name} للتواصل معه`);
+      }
+
+      function startAssessment() {
+        document
+          .getElementById("analysis")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      function showDemo() {
+        document
+          .getElementById("riasec")
+          .scrollIntoView({ behavior: "smooth" });
+      }
+
+      function showLogin() {
+        document.getElementById('login-modal').classList.remove('hidden');
+        document.getElementById('login-modal').classList.add('flex');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function hideLoginModal() {
+        document.getElementById('login-modal').classList.add('hidden');
+        document.getElementById('login-modal').classList.remove('flex');
+        document.body.style.overflow = '';
+      }
+
+      function hideLogin() {
+        hideLoginModal();
+        resetLoginForm();
+      }
+      
+      function handleLevelChange() {
+        const level = document.getElementById('login-level').value;
+        const trackContainer = document.getElementById('track-container');
+        const trackSelect = document.getElementById('login-track');
+        
+        trackSelect.innerHTML = '';
+        
+        if (level === '1') {
+          // Primary: hidden
+          trackContainer.classList.add('hidden');
+          trackSelect.required = false;
+        } else if (level === '2' || level === '3') {
+          // Middle or High School
+          trackContainer.classList.remove('hidden');
+          trackSelect.required = true;
+          trackSelect.innerHTML = `
+            <option value="">-- اختر الشعبة --</option>
+            <option value="علمي">1- علمي</option>
+            <option value="أدبي">2- أدبي</option>
+          `;
+        } else if (level === '4') {
+          // University
+          trackContainer.classList.remove('hidden');
+          trackSelect.required = true;
+          trackSelect.innerHTML = `
+            <option value="">-- اقترح الشعبة الجامعية --</option>
+            <option value="الطب والصيدلة">الطب والصيدلة</option>
+            <option value="الهندسة والتكنولوجيا">الهندسة والتكنولوجيا</option>
+            <option value="العلوم القانونية والسياسية">العلوم القانونية والسياسية</option>
+            <option value="الاقتصاد والتدبير">الاقتصاد والتدبير</option>
+            <option value="الآداب والعلوم الإنسانية">الآداب والعلوم الإنسانية</option>
+            <option value="العلوم البحتة والتطبيقية">العلوم البحتة والتطبيقية (رياضيات، فيزياء...)</option>
+            <option value="أخرى">تخصصات أخرى</option>
+          `;
+        } else {
+          trackContainer.classList.add('hidden');
+          trackSelect.required = false;
+        }
+      }
+      
+      function resetLoginForm() {
+        document.getElementById('login-form').reset();
+        document.getElementById('track-container').classList.add('hidden');
+        const msgDiv = document.getElementById('login-message');
+        msgDiv.className = 'hidden mt-4 text-center text-sm font-bold p-3 rounded-xl';
+      }
+      
+      async function submitLogin(event) {
+        event.preventDefault();
+        
+        const name = document.getElementById('login-name').value;
+        const levelElement = document.getElementById('login-level');
+        const levelText = levelElement.options[levelElement.selectedIndex].text;
+        const track = document.getElementById('login-track').value;
+        const btn = document.getElementById('login-submit-btn');
+        const msgDiv = document.getElementById('login-message');
+        
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> جاري التسجيل...';
+        
+        try {
+          // Call real Node.js database API
+          const response = await fetch('/api/login', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ name, level: levelText, track })
+          });
+          
+          const result = await response.json();
+          
+          msgDiv.classList.remove('hidden');
+          msgDiv.className = 'mt-4 text-center text-sm font-bold p-3 rounded-xl';
+          if (response.ok) {
+            msgDiv.classList.add('bg-green-100', 'text-green-700');
+            msgDiv.innerText = result.message;
+            setTimeout(() => {
+              localStorage.setItem('masari_user_name', name);
+              hideLoginModal();
+              alert('مرحباً ' + name + '، تم حفظ بياناتك بنجاح في قاعدة البيانات!');
+              updateLoginButtonName(name);
+            }, 1000);
+          } else {
+            msgDiv.classList.add('bg-red-100', 'text-red-700');
+            msgDiv.innerText = result.error || 'حدث خطأ أثناء التسجيل.';
+            btn.disabled = false;
+            btn.innerHTML = '<span>تسجيل</span> <i class="fas fa-sign-in-alt"></i>';
+          }
+        } catch (error) {
+          msgDiv.classList.remove('hidden');
+          msgDiv.className = 'mt-4 text-center text-sm font-bold p-3 rounded-xl bg-yellow-100 text-yellow-800 border border-yellow-300';
+          msgDiv.innerHTML = '<i class="fas fa-exclamation-triangle mt-1"></i> تعذر الاتصال بالخادم. سيتم تسجيل دخولك محلياً (المحاكاة).';
+          console.error(error);
+          
+          // Local fallback simulation if server is disconnected (e.g. running index.html from filesystem directly)
+          setTimeout(() => {
+            localStorage.setItem('masari_user_name', name);
+            hideLoginModal();
+            updateLoginButtonName(name);
+          }, 2000);
+        }
+      }
+
+      // Enter key for chat
+      document
+        .getElementById("chat-input")
+        ?.addEventListener("keypress", function (e) {
+          if (e.key === "Enter") sendMessage();
+        });
+    </script>
+  </body>
+</html>
