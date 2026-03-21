@@ -65,8 +65,8 @@ export default function LoginGate({ children }: { children: React.ReactNode }) {
     if (userType === "mentor" && !expYears) return;
 
     try {
-      // Connect to the legacy backend
-      await fetch("http://localhost:3000/api/login", {
+      // Connect to the serverless backend
+      await fetch("/api/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name, level, track, userType, expYears, certificateName, userAvatar }),
