@@ -1,130 +1,218 @@
+import Link from "next/link";
+import type { LucideIcon } from "lucide-react";
+import {
+  ArrowLeft,
+  Brain,
+  Calculator,
+  CalendarDays,
+  ChartColumn,
+  CheckCircle2,
+  AlertCircle,
+  XCircle,
+  LayoutDashboard,
+  School,
+  ShieldCheck,
+  Landmark,
+  MapPinned,
+  Briefcase,
+  HandCoins,
+} from "lucide-react";
 import Navigation from "@/components/Navigation";
-import LoginGate from "@/components/LoginGate";
-import SubjectAnalysis from "@/components/SubjectAnalysis";
-import RiasecTest from "@/components/RiasecTest";
-import Mentors from "@/components/Mentors";
 import Footer from "@/components/Footer";
-import { ArrowLeft, Compass, Target, BrainCircuit, Map as MapIcon, ChevronDown } from "lucide-react";
+import Mentors from "@/components/Mentors";
+import { getSchool, schools } from "@/data/schools";
+import { eligibility, preselectionScore, type Eligibility } from "@/lib/bac";
+
+// Worked example shown in the hero: a PC pupil with 15 at the national exam and 14 at the regional one.
+const EXAMPLE = { stream: "PC" as const, national: 15, regional: 14 };
+const exampleScore = preselectionScore({ cc: 0, ...EXAMPLE });
+const exampleRows = ["ensa", "encg", "ena", "ensam"].flatMap((id) => {
+  const school = getSchool(id);
+  const threshold = school?.thresholds?.[EXAMPLE.stream];
+  if (!school || threshold === undefined) return [];
+  return [{ id, name: school.fr, threshold, status: eligibility(exampleScore, threshold) }];
+});
+
+const statusView: Record<Eligibility, { label: string; icon: LucideIcon; className: string }> = {
+  eligible: { label: "مؤهل", icon: CheckCircle2, className: "text-emerald-700 bg-emerald-50 border-emerald-200" },
+  tight: { label: "بهامش ضيق", icon: AlertCircle, className: "text-lime-800 bg-lime-50 border-lime-200" },
+  close: { label: "قريب", icon: AlertCircle, className: "text-amber-800 bg-amber-50 border-amber-200" },
+  far: { label: "بعيد", icon: XCircle, className: "text-rose-700 bg-rose-50 border-rose-200" },
+};
+
+const steps = [
+  { n: 1, title: "اكتشف ميولك", desc: "36 سؤالاً تكشف نوع الأنشطة والمهن التي تناسب شخصيتك.", href: "/test", cta: "اختبار الميول" },
+  { n: 2, title: "احسب حظوظك", desc: "حلل نقطك حسب المواد، واحسب نقطة الانتقاء وقارنها بعتبات المدارس.", href: "/simulateur", cta: "محاكي القبول" },
+  { n: 3, title: "اختر واستعد", desc: "قارن المدارس، احفظ اختياراتك وتابع مواعيد الترشيح خطوة بخطوة.", href: "/ecoles", cta: "دليل المدارس" },
+];
+
+const tools: { href: string; icon: LucideIcon; title: string; desc: string; tone: string }[] = [
+  { href: "/test", icon: Brain, title: "اختبار الميول", desc: "نموذج RIASEC مع المهن والمدارس المغربية التي تناسبك", tone: "bg-blue-100 text-primary" },
+  { href: "/analyse", icon: ChartColumn, title: "تحليل النقط", desc: "نقاط قوتك حسب مواد شعبتك والمسارات المناسبة لها", tone: "bg-sky-100 text-sky-800" },
+  { href: "/simulateur", icon: Calculator, title: "محاكي القبول", desc: "معدل البكالوريا ونقطة الانتقاء مقارنة بعتبات ENSA، ENCG، الطب...", tone: "bg-orange-100 text-orange-800" },
+  { href: "/ecoles", icon: School, title: "دليل المدارس", desc: `شروط الولوج، المباريات، المدة والمهن لـ ${schools.length} مؤسسة`, tone: "bg-amber-100 text-amber-800" },
+  { href: "/metiers", icon: Briefcase, title: "دليل المهن", desc: "المهام، الصفات المطلوبة والمسار الدراسي لكل مهنة", tone: "bg-rose-100 text-rose-800" },
+  { href: "/aides", icon: HandCoins, title: "المنحة والسكن", desc: "مبلغ المنحة الجامعية، شروطها ومواعيدها، والأحياء الجامعية", tone: "bg-teal-100 text-teal-800" },
+  { href: "/calendrier", icon: CalendarDays, title: "تقويم المباريات", desc: "المحطات الأساسية وخطة عمل تتابع بها تقدمك", tone: "bg-emerald-100 text-emerald-800" },
+  { href: "/masari", icon: LayoutDashboard, title: "مساري ديالي", desc: "كل نتائجك في تقرير واحد تطبعه وتناقشه مع أسرتك", tone: "bg-violet-100 text-violet-800" },
+];
+
+const values = [
+  { icon: MapPinned, title: "مبني على النظام المغربي", desc: "شعب البكالوريا، نقطة الانتقاء (75% وطني + 25% جهوي)، المباريات ومواعيد cursussup." },
+  { icon: Landmark, title: "روابط للمصادر الرسمية", desc: "لكل عتبة مصدرها وسنتها، ومعها روابط البوابات الرسمية للتأكد قبل الترشيح." },
+  { icon: ShieldCheck, title: "معلوماتك ملكك", desc: "بدون حساب تبقى على جهازك. مع حساب Google تسترجعها من أي جهاز وتحذفها متى شئت." },
+];
 
 export default function Home() {
   return (
-    <LoginGate>
-      <main className="min-h-screen bg-slate-50 selection:bg-secondary/30 selection:text-primary pt-20">
-        <Navigation />
-
-        {/* Hero Section */}
-        <section className="relative overflow-hidden pt-20 pb-24 md:pt-32 md:pb-40">
-          {/* Background decorations */}
-          <div className="absolute top-0 right-0 -mr-40 -mt-40 w-96 h-96 rounded-full bg-primary/5 blur-3xl mix-blend-multiply"></div>
-          <div className="absolute bottom-0 left-0 -ml-40 -mb-40 w-[30rem] h-[30rem] rounded-full bg-secondary/10 blur-3xl mix-blend-multiply"></div>
+    <>
+      <Navigation />
+      <main id="main" className="min-h-screen bg-slate-50 selection:bg-secondary/30 selection:text-primary pt-20">
+        {/* Hero */}
+        <section className="relative overflow-hidden pt-12 pb-16 md:pt-24 md:pb-28">
+          <div className="absolute top-0 right-0 -mr-40 -mt-40 w-96 h-96 rounded-full bg-primary/5 blur-3xl" aria-hidden="true"></div>
+          <div className="absolute bottom-0 left-0 -ml-40 -mb-40 w-[30rem] h-[30rem] rounded-full bg-secondary/10 blur-3xl" aria-hidden="true"></div>
 
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative">
-            <div className="grid lg:grid-cols-2 gap-12 items-center">
-              
-              {/* Text Content */}
-              <div className="max-w-2xl text-right z-10">
-                <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 text-primary font-bold text-sm mb-8 border border-primary/20 shadow-sm">
-                  <span className="relative flex h-2 w-2">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
-                    <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
-                  </span>
-                  الإصدار التجريبي 2.0 (التصميم الجديد)
-                </div>
-                
-                <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.2] mb-6">
-                  ارسم مستقبلك بـ <span className="text-primary relative whitespace-nowrap">ثقة <svg className="absolute w-full h-3 -bottom-1 left-0 text-secondary hidden md:block" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 5 Q 50 15 100 5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /></svg></span> وذكاء
-                </h1>
-                
-                <p className="text-xl text-slate-600 mb-10 leading-relaxed font-medium">
-                  حلل نتائجك الدراسية، اكتشف ميولك المهنية (RIASEC)، واحصل على توصيات دقيقة تلائم مسارات التعليم المغربي.
+            <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary font-bold text-sm mb-6 border border-primary/20">
+                  <span className="h-2 w-2 rounded-full bg-primary" aria-hidden="true"></span>
+                  التوجيه بعد البكالوريا، في مكان واحد
                 </p>
-                
-                <div className="flex flex-wrap gap-4">
-                  <a href="#analysis" className="bg-primary text-white px-8 py-4 rounded-xl text-lg font-bold hover:bg-blue-900 transition-colors shadow-xl shadow-primary/20 flex items-center gap-3">
-                    ابدأ تحليل مسارك <ArrowLeft size={20} />
-                  </a>
-                  <a href="#riasec" className="bg-white text-slate-700 px-8 py-4 rounded-xl text-lg font-bold border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors flex items-center gap-3 shadow-sm">
-                    تعرف على التخصصات <Compass size={20} className="text-secondary" />
-                  </a>
+
+                <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-[1.25] mb-6">
+                  ارسم مستقبلك{" "}
+                  <span className="text-primary relative whitespace-nowrap">
+                    بثقة
+                    <svg className="absolute w-full h-3 -bottom-1 left-0 text-secondary" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true">
+                      <path d="M0 5 Q 50 15 100 5" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                    </svg>
+                  </span>{" "}
+                  ووضوح
+                </h1>
+
+                <p className="text-lg md:text-xl text-slate-600 mb-8 leading-relaxed font-medium">
+                  اكتشف ميولك، احسب نقطة الانتقاء، وقارن أكثر من 20 مدرسة وكلية مغربية. بدون تسجيل، وبالمجان.
+                </p>
+
+                <div className="flex flex-col sm:flex-row gap-3">
+                  <Link href="/test" className="bg-primary text-white px-7 h-14 rounded-xl text-lg font-bold whitespace-nowrap hover:bg-blue-900 transition-colors shadow-xl shadow-primary/20 flex items-center justify-center gap-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30">
+                    ابدأ اختبار الميول <ArrowLeft size={20} aria-hidden="true" />
+                  </Link>
+                  <Link href="/simulateur" className="bg-white text-slate-800 px-7 h-14 rounded-xl text-lg font-bold whitespace-nowrap border-2 border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-colors flex items-center justify-center gap-3 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30">
+                    <Calculator size={20} className="text-secondary" aria-hidden="true" /> احسب حظوظك
+                  </Link>
                 </div>
               </div>
 
-              {/* Visual Element */}
-              <div className="relative z-10 hidden lg:block">
-                <div className="bg-white border text-center border-slate-100 p-8 rounded-[2rem] shadow-2xl relative shadow-slate-200/50">
-                  <div className="absolute top-4 right-4 bg-accent/10 text-accent text-xs font-bold px-4 py-1.5 rounded-full border border-accent/20">جاهز للتحليل</div>
-                  <BrainCircuit size={56} className="text-primary mx-auto mb-6 mt-4 opacity-90" />
-                  <h3 className="text-2xl font-bold mb-2 text-slate-800">كيف يعمل النظام؟</h3>
-                  <p className="text-slate-500 text-sm mb-8 font-medium">يجمع النظام بين أدائك المدرسي وشخصيتك المهنية</p>
-                  
-                  <div className="space-y-4">
-                    <div className="bg-slate-50 p-4 rounded-xl flex items-center gap-4 text-right border border-slate-100 hover:border-primary/20 transition-all cursor-pointer">
-                      <div className="bg-blue-100 p-3 rounded-lg text-primary"><Target size={24} /></div>
-                      <div>
-                        <div className="font-bold text-slate-900 text-lg">اختبار الميول</div>
-                        <div className="text-xs text-slate-500 font-medium">مبني على نموذج RIASEC المعتمد</div>
-                      </div>
-                    </div>
-                    <div className="bg-slate-50 p-4 rounded-xl flex items-center gap-4 text-right border border-slate-100 hover:border-secondary/20 transition-all cursor-pointer">
-                      <div className="bg-orange-100 p-3 rounded-lg text-secondary"><MapIcon size={24} /></div>
-                      <div>
-                        <div className="font-bold text-slate-900 text-lg">الخريطة الأكاديمية</div>
-                        <div className="text-xs text-slate-500 font-medium">تتوافق مع شروط الولوج للمدارس العليا</div>
-                      </div>
-                    </div>
+              {/* Example result: shows what the simulator gives, with real formulas and thresholds */}
+              <figure className="bg-white border border-slate-100 p-6 md:p-8 rounded-[2rem] shadow-2xl shadow-slate-200/60">
+                <figcaption className="flex items-center justify-between gap-3 mb-6">
+                  <span className="font-bold text-slate-900 text-lg">محاكي القبول</span>
+                  <span className="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1.5 rounded-full">مثال توضيحي</span>
+                </figcaption>
+
+                <div className="grid grid-cols-3 gap-3 mb-6 text-center">
+                  <div className="bg-slate-50 rounded-2xl p-3">
+                    <div className="text-xs font-bold text-slate-600 mb-1">الشعبة</div>
+                    <div className="font-black text-slate-900">علوم فيزيائية</div>
+                  </div>
+                  <div className="bg-slate-50 rounded-2xl p-3">
+                    <div className="text-xs font-bold text-slate-600 mb-1">الوطني / الجهوي</div>
+                    <div className="font-black text-slate-900 tabular-nums" dir="ltr">{EXAMPLE.national} / {EXAMPLE.regional}</div>
+                  </div>
+                  <div className="bg-primary rounded-2xl p-3 text-white">
+                    <div className="text-xs font-bold text-blue-100 mb-1">نقطة الانتقاء</div>
+                    <div className="font-black text-xl tabular-nums">{exampleScore.toFixed(2)}</div>
                   </div>
                 </div>
-              </div>
+
+                <ul className="space-y-2.5">
+                  {exampleRows.map((r) => {
+                    const v = statusView[r.status];
+                    return (
+                      <li key={r.id} className="flex items-center justify-between gap-3 border border-slate-100 rounded-xl px-4 py-3">
+                        <span className="font-black text-slate-900" dir="ltr">{r.name}</span>
+                        <span className="flex items-center gap-3">
+                          <span className="text-sm text-slate-600 tabular-nums">العتبة {r.threshold.toFixed(2)}</span>
+                          <span className={`inline-flex items-center gap-1.5 text-sm font-bold border rounded-full px-3 py-1 ${v.className}`}>
+                            <v.icon size={16} aria-hidden="true" /> {v.label}
+                          </span>
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+                <p className="text-xs text-slate-500 mt-4">عتبات استرشادية من آخر دورة منشورة، ومصدر كل عتبة في صفحة المدرسة.</p>
+              </figure>
             </div>
           </div>
         </section>
 
-        {/* Scroll Indicator */}
-        <div className="flex justify-center pb-12 opacity-50 hidden md:flex animate-bounce">
-          <ChevronDown size={32} />
-        </div>
-
-        {/* Platform Introduction Section */}
-        <section id="about" className="py-20 bg-white relative overflow-hidden">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-secondary/10 text-secondary font-bold text-xs mb-6 border border-secondary/20">
-              <Compass size={14} /> عن منصة مساري
-            </div>
-            
-            <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-8 tracking-tight">
-              مرحباً بكم في منصة <span className="text-primary italic">مساري</span>
-            </h2>
-            
-            <div className="relative">
-              <div className="absolute -left-4 -top-4 text-slate-200 opacity-50">
-                <svg width="40" height="40" viewBox="0 0 24 24" fill="currentColor"><path d="M14.017 21L14.017 18C14.017 16.8954 14.9124 16 16.017 16H19.017C19.5693 16 20.017 15.5523 20.017 15V9C20.017 8.44772 19.5693 8 19.017 8H15.017C14.4647 8 14.017 8.44772 14.017 9V12C14.017 12.5523 13.5693 13 13.017 13H10.017V21H14.017ZM4.017 21L4.017 18C4.017 16.8954 4.91243 16 6.017 16H9.017C9.56928 16 10.017 15.5523 10.017 15V9C10.017 8.44772 9.56928 8 9.017 8H5.017C4.46472 8 4.017 8.44772 4.017 9V12C4.017 12.5523 3.56928 13 3.017 13H0.0170001V21H4.017Z" /></svg>
-              </div>
-              
-              <p className="text-xl md:text-2xl text-slate-700 leading-relaxed font-medium mb-10 text-right dir-rtl">
-                تم تطوير منصة <strong className="text-primary">مساري</strong> لتكون الرفيق الذكي لكل طالب مغربي في رحلته الدراسية. نحن ندرك التحديات الكبيرة التي يواجهها التلاميذ والطلبة عند اختيار تخصصاتهم، لذا صممنا هذا الفضاء لمساندتكم في اكتشاف ميولاتكم، تحليل مؤهلاتكم، وربطها بأفضل الفرص المتاحة في المدارس العليا والجامعات المغربية بكل دقة ووضوح. إن هدفنا هو تمزيق حواجز الحيرة ومساعدتكم على رسم مسار مهني ناجح يليق بطموحاتكم.
-              </p>
-              
-              <div className="flex justify-center gap-6 opacity-30">
-                <div className="w-12 h-1 bg-primary rounded-full"></div>
-                <div className="w-4 h-1 bg-secondary rounded-full"></div>
-                <div className="w-12 h-1 bg-primary rounded-full"></div>
-              </div>
-            </div>
+        {/* Three steps */}
+        <section aria-labelledby="steps-title" className="py-16 md:py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 id="steps-title" className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3 text-center">3 خطوات لاختيار مسارك</h2>
+            <p className="text-slate-600 font-medium text-center mb-10 md:mb-12">ابدأ من حيث شئت، وكل نتيجة تُحفظ في «مساري ديالي».</p>
+            <ol className="grid md:grid-cols-3 gap-6">
+              {steps.map((s) => (
+                <li key={s.n} className="relative bg-slate-50 rounded-[2rem] p-6 md:p-8 border border-slate-100">
+                  <span className="w-12 h-12 rounded-2xl bg-primary text-white font-black text-xl flex items-center justify-center mb-5" aria-hidden="true">{s.n}</span>
+                  <h3 className="font-black text-xl text-slate-900 mb-2">{s.title}</h3>
+                  <p className="text-slate-600 font-medium leading-relaxed mb-5">{s.desc}</p>
+                  <Link href={s.href} className="inline-flex items-center gap-2 text-primary font-bold hover:underline min-h-11">
+                    {s.cta} <ArrowLeft size={18} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+            </ol>
           </div>
-          
-          {/* Decorative background elements */}
-          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/5 rounded-full blur-3xl -mr-32 -mt-32"></div>
-          <div className="absolute bottom-0 left-0 w-64 h-64 bg-secondary/5 rounded-full blur-3xl -ml-32 -mb-32"></div>
         </section>
 
-        {/* Main Sections */}
-        <SubjectAnalysis />
-        <RiasecTest />
+        {/* Tools */}
+        <section aria-labelledby="tools-title" className="py-16 md:py-20">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 id="tools-title" className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-10 text-center">أدوات مساري</h2>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {tools.map((t) => (
+                <Link
+                  key={t.href}
+                  href={t.href}
+                  className="group flex gap-4 bg-white p-6 rounded-[1.75rem] border border-slate-100 shadow-lg shadow-slate-200/40 hover:border-primary/30 hover:shadow-xl transition-[border-color,box-shadow] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/30"
+                >
+                  <span className={`w-12 h-12 shrink-0 rounded-xl flex items-center justify-center ${t.tone}`}>
+                    <t.icon size={24} aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-black text-lg text-slate-900 mb-1 group-hover:text-primary transition-colors">{t.title}</span>
+                    <span className="block text-slate-600 text-sm font-medium leading-relaxed">{t.desc}</span>
+                  </span>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Why Masari */}
+        <section aria-labelledby="values-title" className="py-16 md:py-20 bg-white">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 id="values-title" className="text-3xl md:text-4xl font-extrabold text-slate-900 mb-10 text-center">لماذا مساري؟</h2>
+            <div className="grid md:grid-cols-3 gap-6">
+              {values.map((v) => (
+                <div key={v.title} className="p-6 md:p-8 rounded-[2rem] border border-slate-100 bg-slate-50">
+                  <v.icon size={28} className="text-primary mb-4" aria-hidden="true" />
+                  <h3 className="font-black text-xl text-slate-900 mb-2">{v.title}</h3>
+                  <p className="text-slate-600 font-medium leading-relaxed">{v.desc}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <Mentors />
-
-        {/* Footer */}
-        <Footer />
       </main>
-    </LoginGate>
+      <Footer />
+    </>
   );
 }

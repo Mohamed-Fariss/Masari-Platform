@@ -1,6 +1,10 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Tajawal, Inter } from "next/font/google";
 import "./globals.css";
+import AccountSync from "@/components/AccountSync";
+import LoginGate from "@/components/LoginGate";
+import BottomNav from "@/components/BottomNav";
+import { accountsEnabled } from "@/auth";
 
 const tajawal = Tajawal({
   variable: "--font-tajawal",
@@ -15,8 +19,10 @@ const inter = Inter({
 
 export const metadata: Metadata = {
   title: "مساري | منصة التوجيه الأولى بالمغرب",
-  description: "اكتشف مسارك المهني بناءً على قدراتك واهتماماتك باستخدام الذكاء الاصطناعي",
+  description: "اكتشف ميولك، احسب نقطة الانتقاء وقارن المدارس والكليات المغربية بعد البكالوريا.",
 };
+
+export const viewport: Viewport = { viewportFit: "cover" };
 
 export default function RootLayout({
   children,
@@ -29,7 +35,13 @@ export default function RootLayout({
       dir="rtl"
       className={`${tajawal.variable} ${inter.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      {/* pb: room for the mobile bottom navigation */}
+      <body className="min-h-full flex flex-col font-sans pb-[calc(4rem+env(safe-area-inset-bottom))] xl:pb-0 print:pb-0">
+        {children}
+        <BottomNav />
+        <LoginGate accountsEnabled={accountsEnabled} />
+        <AccountSync />
+      </body>
     </html>
   );
 }

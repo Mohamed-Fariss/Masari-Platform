@@ -1,7 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Calculator, ChartPie, CheckCircle, AlertTriangle, Lightbulb, TrendingUp, Trophy, Compass } from "lucide-react";
+import { useState } from "react";
+import Link from "next/link";
+import { Calculator, ChartPie, CheckCircle, AlertTriangle, Lightbulb, TrendingUp, Trophy, Compass, ArrowLeft } from "lucide-react";
+import { getStream, streamFromTrack, type StreamCode } from "@/data/streams";
+import { openProfile, useProfile } from "@/lib/storage";
 
 type Subject = {
   id: string;
@@ -9,12 +12,8 @@ type Subject = {
   score: number;
 };
 
-const trackSubjects: Record<string, string[]> = {
-  "العلوم الرياضية": ["الرياضيات", "الفيزياء والكيمياء", "علوم المهندس / SVT", "الفلسفة", "اللغات والتواصل"],
-  "العلوم التجريبية": ["علوم الحياة والأرض", "الفيزياء والكيمياء", "الرياضيات", "الفلسفة", "اللغات والتواصل"],
-  "العلوم الاقتصادية": ["المحاسبة والرياضيات المالية", "الاقتصاد العام والإحصاء", "التدبير المحاسباتي والمالي", "الفلسفة", "اللغات"],
-  "الآداب والعلوم الإنسانية": ["اللغة العربية", "الفلسفة", "التاريخ والجغرافيا", "اللغة الأجنبية الثانية", "اللغة الأجنبية الأولى"],
-  // University Tracks
+// University tracks (level 4). Secondary-school streams come from src/data/streams.ts.
+const universitySubjects: Record<string, string[]> = {
   "الهندسة": ["التحليل الرياضي", "الجبر", "الميكانيك", "الكهرباء", "الكيمياء", "البرمجة (C)", "التواصل"],
   "الطب والصيدلة": ["التشريح", "البيوكيمياء", "البيولوجيا الخلوية", "الفيزياء الحيوية", "الأنسجة", "الإحصاء الحيوي", "المصطلحات"],
   "التجارة والتدبير": ["التدبير", "المحاسبة", "الاقتصاد", "الإحصاء", "القانون التجاري", "اللغات"],
@@ -26,11 +25,55 @@ const trackSubjects: Record<string, string[]> = {
   "Default": ["الرياضيات", "الفيزياء", "العلوم الحياتية", "الآداب", "اللغات", "الفلسفة"]
 };
 
+// Recommendation for secondary-school streams, based on the scores of the stream's own subjects.
+function streamRecommendation(stream: StreamCode, score: (name: string) => number): string | null {
+  const math = score("الرياضيات");
+  const pc = score("الفيزياء والكيمياء");
+  const svt = score("علوم الحياة والأرض");
+  const si = score("علوم المهندس");
+  switch (stream) {
+    case "SM":
+    case "PC":
+      if (math >= 15 && pc >= 15) return "مستواك في الرياضيات والفيزياء يؤهلك للأقسام التحضيرية (MPSI / PCSI) ومدارس المهندسين (ENSA، ENSAM).";
+      if (pc >= 14 && svt >= 14) return "توازنك بين الفيزياء وعلوم الحياة يفتح لك باب الطب والصيدلة وكليات العلوم والتقنيات (FST).";
+      return null;
+    case "SVT":
+    case "SAGRO":
+      if (svt >= 15 && pc >= 14) return "نقطك في علوم الحياة والفيزياء مناسبة لكليات الطب والصيدلة ومعهد الحسن الثاني للزراعة والبيطرة.";
+      if (svt >= 13) return "فكّر في ISPITS (التمريض وتقنيات الصحة) وكليات العلوم والتقنيات (FST) في مسالك البيولوجيا.";
+      return null;
+    case "STE":
+    case "STM":
+      if (si >= 15 && math >= 14) return "قوتك في علوم المهندس تؤهلك لـ ENSAM، الأقسام التحضيرية TSI، أو المدارس العليا للتكنولوجيا (EST).";
+      return "المدارس العليا للتكنولوجيا (EST) وشهادة التقني العالي (BTS) مسارات قوية ومطلوبة في سوق الشغل لشعبتك.";
+    case "SE":
+    case "SGC":
+      if (math >= 14) return "نقطك في الرياضيات والاقتصاد مناسبة لـ ENCG والأقسام التحضيرية الاقتصادية (ECS / ECT) ثم ISCAE.";
+      return "فكّر في ENCG، المدارس العليا للتكنولوجيا (تخصصات التدبير)، أو كليات العلوم القانونية والاقتصادية.";
+    case "LET":
+    case "SH":
+    case "ASIL":
+      return "مسارات مناسبة: كليات الآداب، القانون، الإعلام والاتصال (ISIC) والإجازة في التربية — حسب المواد التي تتفوق فيها.";
+    case "ARTS":
+      return "الهندسة المعمارية (ENA)، المعهد الوطني للفنون الجميلة وشهادات التقني العالي في التصميم تناسب شعبتك.";
+    default:
+      return null;
+  }
+}
+
 export default function SubjectAnalysis() {
-  const [userName, setUserName] = useState("");
-  const [userTrack, setUserTrack] = useState("");
-  const [userLevel, setUserLevel] = useState("");
-  const [subjects, setSubjects] = useState<Subject[]>([]);
+  const profile = useProfile();
+  const userTrack = profile.track || "Default";
+  const userLevel = profile.level ?? "";
+  const stream = userLevel === "4" ? null : streamFromTrack(userTrack);
+  const subjectNames = stream ? getStream(stream).subjects : universitySubjects[userTrack] || universitySubjects["Default"];
+
+  const [scores, setScores] = useState<Record<string, number>>({});
+  // Empty until the pupil types a grade: no made-up default.
+  const subjects: Subject[] = subjectNames.map((name, i) => ({ id: `sub-${i}`, name, score: scores[name] ?? NaN }));
+  const filled = subjects.filter((s) => !Number.isNaN(s.score));
+  const canAnalyze = filled.length >= 3;
+
   const [hasAnalyzed, setHasAnalyzed] = useState(false);
   const [report, setReport] = useState<{ strengths: string; weaknesses: string; recommendation: string; specialty?: string }>({
     strengths: "",
@@ -39,65 +82,46 @@ export default function SubjectAnalysis() {
     specialty: ""
   });
 
-  useEffect(() => {
-    const name = localStorage.getItem("masari_user_name") || "";
-    const track = localStorage.getItem("masari_user_track") || "Default";
-    const level = localStorage.getItem("masari_user_level") || "";
-    
-    setUserName(name);
-    setUserTrack(track);
-    setUserLevel(level);
-
-    const initialSubjects = (trackSubjects[track] || trackSubjects["Default"]).map((name, i) => ({
-      id: `sub-${i}`,
-      name,
-      score: 14 // default score
-    }));
-    setSubjects(initialSubjects);
-  }, []);
-
-  const updateScore = (id: string, value: number) => {
-    setSubjects(subjects.map(sub => sub.id === id ? { ...sub, score: value } : sub));
+  const updateScore = (name: string, value: number) => {
+    setScores({ ...scores, [name]: value });
   };
 
   const analyze = () => {
-    const sorted = [...subjects].sort((a, b) => b.score - a.score);
+    if (!canAnalyze) return;
+    const sorted = [...filled].sort((a, b) => b.score - a.score);
     const top2 = sorted.slice(0, 2);
-    const bottom2 = sorted.slice(-2);
+    // Weak subjects: never one of the strengths, and only when really lower than them.
+    const floor = Math.min(...top2.map((s) => s.score));
+    const bottom2 = sorted.slice(2).filter((s) => s.score < floor).slice(-2);
+    const score = (name: string) => filled.find((s) => s.name.startsWith(name))?.score ?? 0;
 
-    let rec = "يُنصح بالتركيز على التخصصات العامة واستكشاف الميول عبر اختبار RIASEC أدناه.";
+    let rec = "يُنصح بالتركيز على التخصصات العامة واستكشاف ميولك عبر اختبار الميول RIASEC.";
     let specialty = "";
 
-    // Specific logic for Engineering students
+    // Engineering students: subjects are looked up by name, not by position.
     if (userTrack === "الهندسة") {
-      const mathScore = subjects[0]?.score || 0;
-      const physScore = subjects[1]?.score || 0;
-      const siScore = subjects[2]?.score || 0;
-      const infoScore = subjects[3]?.score || 0;
+      const mathScore = (score("التحليل الرياضي") + score("الجبر")) / 2;
+      const mechScore = score("الميكانيك");
+      const elecScore = score("الكهرباء");
+      const infoScore = score("البرمجة");
 
       if (infoScore >= 16 && mathScore >= 16) {
         specialty = "Génie Informatique / IA / Big Data";
         rec = "أداؤك في المنطق والبرمجيات ممتاز. تخصصات الذكاء الاصطناعي وهندسة البرمجيات ستمكنك من الابتكار التقني.";
-      } else if (physScore >= 16 && siScore >= 16) {
+      } else if (elecScore >= 16 && mathScore >= 15) {
         specialty = "Génie Électrique / Mécatronique";
-        rec = "تظهر قدرات هائلة في فهم الأنظمة الفيزيائية والصناعية. هندسة الميكاترونيك والطاقة المتجددة هي خيارات استراتيجية لك.";
-      } else if (siScore >= 16 && mathScore >= 15) {
-        specialty = "Génie Civil / Génie Industriel";
-        rec = "قوتك في علوم المهندس والتخطيط تجعلك مرشحاً مثالياً للهندسة المدنية أو إدارة سلاسل الإمداد (Logistique).";
+        rec = "تظهر قدرات هائلة في فهم الأنظمة الكهربائية والصناعية. هندسة الميكاترونيك والطاقة المتجددة هي خيارات استراتيجية لك.";
+      } else if (mechScore >= 16 && mathScore >= 15) {
+        specialty = "Génie Mécanique / Génie Civil / Génie Industriel";
+        rec = "قوتك في الميكانيك والتخطيط تجعلك مرشحاً مثالياً للهندسة الميكانيكية أو المدنية أو إدارة سلاسل الإمداد (Logistique).";
       } else {
         specialty = "Génie Généraliste / Management";
         rec = "لديك توازن جيد، يمكنك التخصص في هندسة النظم أو الإدارة الهندسية.";
       }
-    } 
-    // Logic for High School Sc. Maths
-    else if (userTrack === "العلوم الرياضية") {
-      if (subjects[0].score >= 15 && subjects[1].score >= 15) {
-        rec = "مستواك في الرياضيات والفيزياء يؤهلك لولوج الأقسام التحضيرية (CPGE) بنجاح كبير.";
-      }
-    }
-    // Medicine
-    else if (userTrack === "الطب والصيدلة") {
-      if (subjects[0].score >= 17) {
+    } else if (stream) {
+      rec = streamRecommendation(stream, score) ?? rec;
+    } else if (userTrack === "الطب والصيدلة") {
+      if (score("التشريح") >= 17 || score("البيولوجيا الخلوية") >= 17) {
         rec = "تفوقك في البيولوجيا والتشريح يشير إلى مسار واعد في التخصصات الجراحية أو البحث الطبي.";
       }
     }
@@ -111,21 +135,31 @@ export default function SubjectAnalysis() {
     setHasAnalyzed(true);
   };
 
-  if (subjects.length === 0) return null;
-
   return (
-    <section id="analysis" className="py-20 bg-slate-50 border-t border-slate-200 mt-20">
+    <section id="analysis" className="py-16 md:py-20 scroll-mt-20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
+        <div className="text-center mb-12 md:mb-16">
           <div className="inline-flex items-center gap-2 bg-primary/10 text-primary px-4 py-2 rounded-full font-bold text-sm mb-6">
-            <Compass size={18} /> تحليل مخصص لشعبة: {userTrack}
+            <Compass size={18} aria-hidden="true" /> تحليل مخصص لشعبة: {stream ? getStream(stream).short : userTrack === "Default" ? "عامة" : userTrack}
           </div>
-          <h2 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight leading-tight">
-            تقرير الأداء الأكاديمي والمهني
-          </h2>
+          <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4 tracking-tight leading-tight">
+            تحليل النقط حسب المواد
+          </h1>
           <p className="text-slate-600 font-medium text-lg max-w-2xl mx-auto">
-             تحليل دقيق لفرصك بناءً على مناهج {userLevel === "4" ? "التعليم العالي" : "التعليم الثانوي"} بالمغرب
+             اعرف نقاط قوتك والمسارات التي تناسبها حسب مناهج {userLevel === "4" ? "التعليم العالي" : "التعليم الثانوي"} بالمغرب
           </p>
+          {profile.track === null && (
+            <div className="mt-8 inline-flex flex-wrap items-center justify-center gap-3 bg-white border border-primary/15 rounded-2xl px-5 py-3">
+              <p className="text-slate-700 font-medium text-sm">المواد أسفله عامة. حدد شعبتك لتظهر مواد شعبتك.</p>
+              <button
+                type="button"
+                onClick={() => openProfile()}
+                className="bg-primary text-white px-4 h-11 rounded-xl font-bold text-sm cursor-pointer hover:bg-blue-900 transition-colors"
+              >
+                حدد شعبتي
+              </button>
+            </div>
+          )}
         </div>
 
         <div className="grid lg:grid-cols-2 gap-12 items-start">
@@ -135,35 +169,48 @@ export default function SubjectAnalysis() {
               <Calculator className="text-primary" size={32} /> تقييم المواد الدراسية
             </h3>
             
-            <div className="space-y-8">
-              {subjects.map(sub => (
-                <div key={sub.id} className="group">
-                  <div className="flex justify-between items-center mb-4">
-                    <label className="font-bold text-slate-800 text-lg">{sub.name}</label>
-                    <div className="bg-primary/5 px-4 py-1.5 rounded-full border border-primary/10">
-                      <span className="text-primary font-black text-xl">{sub.score}</span>
-                      <span className="text-slate-400 font-bold text-sm ml-1">/ 20</span>
+            <p className="text-slate-600 text-sm mb-6">أدخل معدلك في كل مادة (من 20). يكفي 3 مواد على الأقل.</p>
+            <div className="divide-y divide-slate-100">
+              {subjects.map((sub) => {
+                const step = (delta: number) => {
+                  const base = Number.isNaN(sub.score) ? 10 : sub.score;
+                  updateScore(sub.name, Math.min(20, Math.max(0, base + delta)));
+                };
+                return (
+                  <div key={sub.id} className="flex items-center justify-between gap-3 py-3">
+                    <label htmlFor={sub.id} className="font-bold text-slate-800">{sub.name}</label>
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button type="button" onClick={() => step(-0.5)} aria-label={`إنقاص نقطة ${sub.name}`} className="w-11 h-11 rounded-xl border border-slate-200 text-slate-700 font-black text-xl hover:bg-slate-50 cursor-pointer">−</button>
+                      <input
+                        id={sub.id}
+                        type="number"
+                        inputMode="decimal"
+                        min={0}
+                        max={20}
+                        step={0.25}
+                        placeholder="—"
+                        value={Number.isNaN(sub.score) ? "" : sub.score}
+                        onChange={(e) => {
+                          const v = parseFloat(e.target.value.replace(",", "."));
+                          updateScore(sub.name, Number.isNaN(v) ? NaN : Math.min(20, Math.max(0, v)));
+                        }}
+                        className="w-20 h-11 bg-slate-50 border border-slate-200 rounded-xl text-center text-lg font-black text-primary tabular-nums focus:outline-none focus:ring-2 focus:ring-primary/50 focus:border-primary"
+                      />
+                      <button type="button" onClick={() => step(0.5)} aria-label={`زيادة نقطة ${sub.name}`} className="w-11 h-11 rounded-xl border border-slate-200 text-slate-700 font-black text-xl hover:bg-slate-50 cursor-pointer">+</button>
                     </div>
                   </div>
-                  <input
-                    type="range"
-                    min="0"
-                    max="20"
-                    step="0.5"
-                    value={sub.score}
-                    onChange={(e) => updateScore(sub.id, parseFloat(e.target.value))}
-                    className="w-full h-3 bg-slate-100 rounded-full appearance-none cursor-pointer accent-primary transition-all active:scale-[1.01]"
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
 
             <button
               onClick={analyze}
-              className="w-full mt-12 bg-primary hover:bg-blue-900 text-white py-5 rounded-2xl font-black text-xl transition-all shadow-[0_10px_30px_-5px_rgba(37,99,235,0.4)] flex justify-center items-center gap-3 group"
+              disabled={!canAnalyze}
+              className="w-full mt-10 bg-primary hover:bg-blue-900 text-white py-5 rounded-2xl font-black text-xl transition-colors shadow-[0_10px_30px_-5px_rgba(37,99,235,0.4)] flex justify-center items-center gap-3 group cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed disabled:shadow-none"
             >
-               توليد التقرير المخصص <TrendingUp className="group-hover:translate-x-[-4px] transition-transform" />
+               توليد التقرير المخصص <TrendingUp aria-hidden="true" />
             </button>
+            {!canAnalyze && <p className="text-center text-slate-600 text-sm mt-3">أدخل نقطة {filled.length === 2 ? "مادة أخرى" : `${3 - filled.length} مواد أخرى`} على الأقل.</p>}
           </div>
 
           {/* Analysis Results */}
@@ -197,7 +244,7 @@ export default function SubjectAnalysis() {
                     <h4 className="font-black text-amber-900 mb-2 flex items-center gap-2">
                       <Trophy size={22} /> التخصص الهندسي المقترح
                     </h4>
-                    <p className="text-amber-800 font-black text-2xl uppercase tracking-tighter">
+                    <p className="text-amber-800 font-black text-2xl" dir="ltr">
                       {report.specialty}
                     </p>
                   </div>
@@ -213,14 +260,25 @@ export default function SubjectAnalysis() {
                   </p>
                 </div>
 
-                <div className="bg-rose-50/50 border-r-8 border-rose-500 p-6 rounded-2xl">
-                  <h4 className="font-black text-rose-900 mb-2 flex items-center gap-2">
-                    <AlertTriangle size={22} /> تنبيه الأداء
-                  </h4>
-                  <p className="text-rose-800 font-bold text-lg">
-                    احرص على رفع مستواك في {report.weaknesses} لضمان التميز في المباريات الوطنية.
-                  </p>
-                </div>
+                {report.weaknesses && (
+                  <div className="bg-rose-50/50 border-r-8 border-rose-500 p-6 rounded-2xl">
+                    <h4 className="font-black text-rose-900 mb-2 flex items-center gap-2">
+                      <AlertTriangle size={22} aria-hidden="true" /> تنبيه الأداء
+                    </h4>
+                    <p className="text-rose-800 font-bold text-lg">
+                      احرص على رفع مستواك في {report.weaknesses} لضمان التميز في المباريات الوطنية.
+                    </p>
+                  </div>
+                )}
+
+                {userLevel !== "4" && (
+                  <Link href="/simulateur" className="flex items-center justify-between gap-3 p-5 rounded-2xl border-2 border-primary/20 text-primary font-black hover:bg-primary/5 transition-colors">
+                    احسب نقطة الانتقاء وقارنها بعتبات المدارس <ArrowLeft size={20} aria-hidden="true" />
+                  </Link>
+                )}
+                <Link href="/test" className="flex items-center justify-between gap-3 p-5 rounded-2xl border-2 border-slate-200 text-slate-800 font-black hover:bg-slate-50 transition-colors">
+                  اكتشف ميولك المهنية (اختبار RIASEC) <ArrowLeft size={20} aria-hidden="true" />
+                </Link>
               </div>
             )}
           </div>
