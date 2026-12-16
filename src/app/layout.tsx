@@ -27,6 +27,8 @@ export const metadata: Metadata = {
     path: "/",
   }),
   applicationName: SITE_NAME,
+  // Google Search Console ownership (public value, not a secret).
+  verification: { google: "12UJzuJUwayDf0d7qSJBn6SOrl0l5Ghed5cvSMSP3WA" },
 };
 
 export const viewport: Viewport = { viewportFit: "cover", colorScheme: "light", themeColor: "#1e3a8a" };
