@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { School } from "lucide-react";
 import PageShell, { Disclaimer } from "@/components/PageShell";
 import SchoolCatalogue from "@/components/SchoolCatalogue";
 import { DATA_DISCLAIMER } from "@/data/schools";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "دليل المدارس والمؤسسات بعد البكالوريا | مساري",
   description: "شروط الولوج، العتبات، المباريات، مدة التكوين والمهن لأهم المدارس والكليات المغربية بعد البكالوريا.",
-};
+  path: "/ecoles",
+});
 
 export default function EcolesPage() {
   return (

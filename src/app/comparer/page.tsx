@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import { Scale } from "lucide-react";
 import PageShell, { Disclaimer } from "@/components/PageShell";
 import SchoolComparison from "@/components/SchoolComparison";
 import { DATA_DISCLAIMER } from "@/data/schools";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "مقارنة المدارس | مساري",
   description: "قارن بين مدرستين أو ثلاث: العتبة لشعبتك، طريقة الانتقاء، المدة، الشهادة، المدن والمهن.",
-};
+  path: "/comparer",
+});
 
 export default function ComparerPage() {
   return (

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, Calculator, Clock, GraduationCap, MapPin, ListChecks, Briefcase, ExternalLink, School as SchoolIcon, Users } from "lucide-react";
@@ -22,10 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const school = getSchool(id);
   if (!school) return {};
-  return {
-    title: `${school.fr} — ${school.name} | مساري`,
-    description: school.summary,
-  };
+  return pageMeta({ title: `${school.fr} — ${school.name} | مساري`, description: school.summary, path: `/ecoles/${school.id}` });
 }
 
 function InfoCard({ icon: Icon, label, children }: { icon: typeof Clock; label: string; children: React.ReactNode }) {

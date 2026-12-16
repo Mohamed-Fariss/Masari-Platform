@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight, Briefcase, CheckCircle2, ExternalLink, Route, Sparkles, Wallet } from "lucide-react";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const career = getCareer(id);
   if (!career) return {};
-  return { title: `${career.name} — المهام والمسار والمدارس | مساري`, description: career.summary };
+  return pageMeta({ title: `${career.name} — المهام والمسار والمدارس | مساري`, description: career.summary, path: `/metiers/${career.id}` });
 }
 
 export default async function CareerPage({ params }: Props) {

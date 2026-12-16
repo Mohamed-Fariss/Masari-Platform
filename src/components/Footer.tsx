@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ExternalLink, ShieldCheck } from "lucide-react";
+import FeedbackButton from "./FeedbackButton";
 
 const quickLinks = [
   { href: "/", label: "الرئيسية" },
@@ -75,6 +76,7 @@ export default function Footer() {
 
         <div className="pt-8 border-t border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
           <p className="text-slate-500 font-medium text-sm">© {new Date().getFullYear()} منصة مساري. جميع الحقوق محفوظة.</p>
+          <FeedbackButton className="text-white/90 font-bold text-sm hover:text-white min-h-11" />
           <p className="text-slate-500 font-medium text-sm">المعلومات استرشادية — تأكد دائماً من المصادر الرسمية.</p>
         </div>
       </div>

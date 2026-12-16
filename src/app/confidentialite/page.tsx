@@ -1,16 +1,18 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { ShieldCheck } from "lucide-react";
 import PageShell from "@/components/PageShell";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "سياسة الخصوصية | مساري",
   description: "ما هي البيانات التي يحفظها مساري، أين تُحفظ، ومن يطلع عليها، وكيف تحذفها.",
-};
+  path: "/confidentialite",
+});
 
 // Written from what the code actually stores: localStorage keys (lib/storage.ts),
 // and, only with a Google account, the masari_users / masari_user_data tables (lib/db.ts).
-const UPDATED = "دجنبر 2026";
+const UPDATED = "16 دجنبر 2026";
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -46,6 +48,8 @@ export default function PrivacyPage() {
 
         <Section id="hebergement" title="أين تُحفظ البيانات؟">
           <p>الموقع مستضاف عند Vercel، وقاعدة البيانات عند Neon (PostgreSQL)، والدخول عبر Google. قد تكون خوادم هذه الخدمات خارج المغرب. لا نستعمل أدوات تتبع إشهارية.</p>
+          <p>لنعرف أي الصفحات تفيد أكثر، نستعمل Vercel Web Analytics: يحسب عدد الزيارات لكل صفحة بدون cookies وبدون التعرف عليك، ولا يُرسل نتائجك أبداً.</p>
+          <p>زر «ملاحظة / مشكل» يرسل فقط نوع الملاحظة، نصها، والصفحة التي كنت فيها، بدون اسمك أو بريدك.</p>
         </Section>
 
         <Section id="droits" title="حقوقك">

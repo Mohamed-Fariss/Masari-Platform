@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
+/* Light theme only for now: the cards and texts are designed for a light background.
+   A real dark theme needs every bg-white / text-slate-* to move to tokens first. */
 :root {
   --background: #f8fafc;
   --foreground: #0f172a;
+  color-scheme: light;
 }
 
 @theme inline {
@@ -12,13 +15,6 @@
   --color-secondary: #f6ad55;
   --color-accent: #10b981;
   --font-sans: var(--font-tajawal), var(--font-inter), sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0f172a;
-    --foreground: #f8fafc;
-  }
 }
 
 body {

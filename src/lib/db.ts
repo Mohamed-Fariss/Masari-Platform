@@ -34,6 +34,15 @@ export function ensureSchema(): Promise<void> {
         updated_at  TIMESTAMPTZ NOT NULL DEFAULT now(),
         PRIMARY KEY (user_id, key)
       )`;
+    // Anonymous feedback from the "ملاحظة / مشكل" button: no name, no email, no IP.
+    await q`
+      CREATE TABLE IF NOT EXISTS masari_feedback (
+        id          BIGSERIAL PRIMARY KEY,
+        kind        TEXT NOT NULL,
+        message     TEXT NOT NULL,
+        page        TEXT,
+        created_at  TIMESTAMPTZ NOT NULL DEFAULT now()
+      )`;
   })().catch((err) => {
     schemaReady = null; // retry on the next request
     throw err;

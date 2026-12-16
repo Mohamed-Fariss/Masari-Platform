@@ -4,7 +4,9 @@ import "./globals.css";
 import AccountSync from "@/components/AccountSync";
 import LoginGate from "@/components/LoginGate";
 import BottomNav from "@/components/BottomNav";
+import SiteAnalytics from "@/components/SiteAnalytics";
 import { accountsEnabled } from "@/auth";
+import { pageMeta, SITE_NAME, SITE_URL } from "@/lib/seo";
 
 const tajawal = Tajawal({
   variable: "--font-tajawal",
@@ -18,11 +20,16 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "مساري | منصة التوجيه الأولى بالمغرب",
-  description: "اكتشف ميولك، احسب نقطة الانتقاء وقارن المدارس والكليات المغربية بعد البكالوريا.",
+  metadataBase: new URL(SITE_URL),
+  ...pageMeta({
+    title: "مساري | منصة التوجيه الأولى بالمغرب",
+    description: "اكتشف ميولك، احسب نقطة الانتقاء وقارن المدارس والكليات المغربية بعد البكالوريا. مجاني وبدون تسجيل.",
+    path: "/",
+  }),
+  applicationName: SITE_NAME,
 };
 
-export const viewport: Viewport = { viewportFit: "cover" };
+export const viewport: Viewport = { viewportFit: "cover", colorScheme: "light", themeColor: "#1e3a8a" };
 
 export default function RootLayout({
   children,
@@ -41,6 +48,7 @@ export default function RootLayout({
         <BottomNav />
         <LoginGate accountsEnabled={accountsEnabled} />
         <AccountSync />
+        <SiteAnalytics />
       </body>
     </html>
   );

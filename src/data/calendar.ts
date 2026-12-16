@@ -8,6 +8,8 @@ export type CalendarEvent = {
   detail: string;
   schoolIds?: string[];
   link?: { label: string; url: string };
+  // Day of the calendar reminder (.ics), a little before the usual opening. Not an official date.
+  remind?: { month: number; day: number };
 };
 
 export const calendarEvents: CalendarEvent[] = [
@@ -19,6 +21,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "cpge",
+    remind: { month: 5, day: 15 },
     months: "ماي – يونيو",
     title: "الترشيح للأقسام التحضيرية (CPGE)",
     detail: "في 2025 امتد الترشيح من 26 ماي إلى 17 يونيو. الانتقاء على أساس النقط.",
@@ -27,12 +30,14 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "bac-exam",
+    remind: { month: 5, day: 20 },
     months: "يونيو",
     title: "الامتحان الوطني الموحد للبكالوريا",
     detail: "يمثل 50% من معدل البكالوريا و75% من نقطة الانتقاء في أغلب المدارس. ركّز على المواد ذات المعامل الكبير.",
   },
   {
     id: "cursussup",
+    remind: { month: 6, day: 15 },
     months: "يونيو – يوليوز",
     title: "الترشيح عبر بوابة Cursussup (ENSA، ENSAM، الطب، ENCG...)",
     detail: "في 2025، امتد الترشيح لـ ENSA من 20 يونيو إلى 10 يوليوز. أنشئ حسابك مبكراً وجهّز وثائقك.",
@@ -41,6 +46,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "ena",
+    remind: { month: 6, day: 15 },
     months: "يونيو – يوليوز",
     title: "التسجيل في مباراة الهندسة المعمارية (ENA)",
     detail: "اختر مدرسة واحدة من الست عند التسجيل، ثم اختبار QCM واختبار الرسم.",
@@ -49,6 +55,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "concours",
+    remind: { month: 7, day: 5 },
     months: "يوليوز",
     title: "لوائح الانتقاء الأولي والمباريات الكتابية",
     detail: "تُنشر لوائح المنتقين ثم تُجرى المباريات (QCM الهندسة، مباراة الطب، TAFEM...). في 2025 أُعلنت نتائج ENSA النهائية يوم 25 يوليوز.",
@@ -56,6 +63,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "fst",
+    remind: { month: 7, day: 25 },
     months: "يوليوز – غشت",
     title: "الترشيح لكليات العلوم والتقنيات (FST) والمدارس العليا للتكنولوجيا (EST)",
     detail: "في 2025 امتد الترشيح لـ FST من 28 يوليوز إلى 23 غشت، والتسجيل النهائي ابتداءً من 3 شتنبر.",
@@ -64,6 +72,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "minhaty",
+    remind: { month: 7, day: 10 },
     months: "الصيف",
     title: "طلب المنحة الجامعية (منحتي)",
     detail: "قدّم طلب المنحة عبر البوابة الرسمية بمجرد فتحها، ولا تنتظر نتائج كل المباريات.",
@@ -71,6 +80,7 @@ export const calendarEvents: CalendarEvent[] = [
   },
   {
     id: "open-access",
+    remind: { month: 7, day: 15 },
     months: "يوليوز – شتنبر",
     title: "التسجيل في الكليات ذات الولوج المفتوح",
     detail: "FSJES، FLSH، كليات العلوم: سجّل كخطة بديلة حتى لو كنت تنتظر نتائج مباريات أخرى.",

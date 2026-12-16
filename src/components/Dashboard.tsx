@@ -11,6 +11,8 @@ import { riasecProfiles, getPairProfile, matchSchools, RIASEC_LETTERS } from "@/
 import { bacAverage, preselectionScore, eligibility, eligibilityMeta } from "@/lib/bac";
 import { KEYS, removeKeys, useFavorites, useProfile, useStoredJSON, type SavedBac, type SavedRiasec } from "@/lib/storage";
 import { useChecklist } from "./Checklist";
+import ShareReport from "./ShareReport";
+import type { ReportData } from "@/lib/share";
 
 const levelLabels: Record<string, string> = {
   "2": "المستوى الإعدادي",
@@ -32,7 +34,8 @@ function Card({ icon: Icon, title, action, children }: { icon: typeof Brain; tit
   );
 }
 
-function EmptyState({ text, href, cta }: { text: string; href: string; cta: string }) {
+function EmptyState({ text, href, cta, readOnly = false }: { text: string; href: string; cta: string; readOnly?: boolean }) {
+  if (readOnly) return <p className="text-center py-6 text-slate-500 font-medium">{text}</p>;
   return (
     <div className="text-center py-6">
       <p className="text-slate-500 font-medium mb-4">{text}</p>
@@ -104,19 +107,52 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
     return <div className="h-64" aria-busy="true"></div>;
   }
 
+  const data: ReportData = {
+    name: profile.name ?? null,
+    level: profile.level ?? null,
+    stream: bac?.stream ?? streamFromTrack(profile.track),
+    track: profile.track ?? null,
+    riasec: riasec ? { code: riasec.code, top: riasec.top, percents: riasec.percents } : null,
+    bac: bac ? { cc: bac.cc, regional: bac.regional, national: bac.national } : null,
+    favorites,
+    checklistPercent: percent,
+  };
+
+  return <Report data={data} accountsEnabled={accountsEnabled} email={profile.account ?? null} onRemoveFavorite={toggle} />;
+}
+
+/** The report itself. Read-only (no edit links or buttons) when `onRemoveFavorite` is absent: shared links. */
+export function Report({
+  data,
+  accountsEnabled = false,
+  email = null,
+  onRemoveFavorite,
+}: {
+  data: ReportData;
+  accountsEnabled?: boolean;
+  email?: string | null;
+  onRemoveFavorite?: (id: string) => void;
+}) {
+  const readOnly = !onRemoveFavorite;
+  const { riasec, bac, favorites, checklistPercent: percent } = data;
+
   const score = bac ? preselectionScore(bac) : null;
   const pair = riasec ? getPairProfile(riasec.top[0], riasec.top[1]) : null;
   const suggestions = riasec ? matchSchools(riasec.top, 4) : [];
   const favSchools = favorites.map(getSchool).filter((s) => s !== undefined);
-  const streamCode = bac?.stream ?? streamFromTrack(profile.track);
+  const streamCode = data.stream;
   const today = new Date().toLocaleDateString("ar-MA", { year: "numeric", month: "long", day: "numeric" });
 
   return (
     <div className="space-y-8">
       <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
         <p className="text-slate-600 font-medium max-w-2xl">
-          هذا التقرير يجمع نتائجك المحفوظة على هذا الجهاز. اطبعه أو احفظه PDF لمناقشته مع أسرتك أو مستشار التوجيه.
+          {readOnly
+            ? "تقرير مشارك للقراءة فقط: نسخة من نتائج التلميذ(ة) يوم المشاركة. لا يمكن تعديله من هنا."
+            : "هذا التقرير يجمع نتائجك المحفوظة على هذا الجهاز. شاركه مع أسرتك أو مستشار التوجيه، أو اطبعه PDF."}
         </p>
+        <div className="flex flex-wrap gap-3">
+        {!readOnly && <ShareReport data={data} />}
         <button
           type="button"
           onClick={() => window.print()}
@@ -124,31 +160,32 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
         >
           <Printer size={20} aria-hidden="true" /> طباعة التقرير / حفظ PDF
         </button>
+        </div>
       </div>
 
       <p className="hidden print:block text-sm text-slate-600">تقرير مساري — {today}</p>
 
-      {accountsEnabled && <AccountCard email={profile.account ?? null} />}
+      {accountsEnabled && !readOnly && <AccountCard email={email} />}
 
       <Card icon={User} title="الملف الشخصي">
         <dl className="grid sm:grid-cols-3 gap-4">
           <div className="bg-slate-50 rounded-xl p-4">
             <dt className="text-sm text-slate-500 font-bold">الاسم</dt>
-            <dd className="font-black text-slate-900 text-lg">{profile.name ?? "—"}</dd>
+            <dd className="font-black text-slate-900 text-lg">{data.name ?? "—"}</dd>
           </div>
           <div className="bg-slate-50 rounded-xl p-4">
             <dt className="text-sm text-slate-500 font-bold">المستوى</dt>
-            <dd className="font-black text-slate-900 text-lg">{(profile.level && levelLabels[profile.level]) ?? "—"}</dd>
+            <dd className="font-black text-slate-900 text-lg">{(data.level && levelLabels[data.level]) ?? "—"}</dd>
           </div>
           <div className="bg-slate-50 rounded-xl p-4">
             <dt className="text-sm text-slate-500 font-bold">الشعبة</dt>
-            <dd className="font-black text-slate-900 text-lg">{streamCode ? getStream(streamCode).short : profile.track || "—"}</dd>
+            <dd className="font-black text-slate-900 text-lg">{streamCode ? getStream(streamCode).short : data.track || "—"}</dd>
           </div>
         </dl>
       </Card>
 
       <div className="grid lg:grid-cols-2 gap-8">
-        <Card icon={Brain} title="الميول المهنية (RIASEC)" action={<Link href="/test" className="text-primary font-bold hover:underline">{riasec ? "إعادة الاختبار" : ""}</Link>}>
+        <Card icon={Brain} title="الميول المهنية (RIASEC)" action={!readOnly && riasec && <Link href="/test" className="text-primary font-bold hover:underline">إعادة الاختبار</Link>}>
           {riasec ? (
             <div className="space-y-5">
               <div className="flex items-center gap-4">
@@ -180,11 +217,11 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
               )}
             </div>
           ) : (
-            <EmptyState text="لم تجتز اختبار الميول بعد." href="/test" cta="ابدأ الاختبار" />
+            <EmptyState readOnly={readOnly} text={readOnly ? "لم يُجتز اختبار الميول بعد." : "لم تجتز اختبار الميول بعد."} href="/test" cta="ابدأ الاختبار" />
           )}
         </Card>
 
-        <Card icon={Calculator} title="النقط ونقطة الانتقاء" action={<Link href="/simulateur" className="text-primary font-bold hover:underline">{bac ? "تعديل" : ""}</Link>}>
+        <Card icon={Calculator} title="النقط ونقطة الانتقاء" action={!readOnly && bac && <Link href="/simulateur" className="text-primary font-bold hover:underline">تعديل</Link>}>
           {bac && score !== null ? (
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-primary text-white rounded-2xl p-5 print:[print-color-adjust:exact]">
@@ -202,14 +239,14 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
               </dl>
             </div>
           ) : (
-            <EmptyState text="لم تحفظ نقطك بعد." href="/simulateur" cta="افتح المحاكي" />
+            <EmptyState readOnly={readOnly} text={readOnly ? "لم تُحفظ النقط بعد." : "لم تحفظ نقطك بعد."} href="/simulateur" cta="افتح المحاكي" />
           )}
         </Card>
       </div>
 
-      <Card icon={Bookmark} title={`مدارسي المفضلة (${favSchools.length})`} action={<Link href="/ecoles" className="text-primary font-bold hover:underline">إضافة مدارس</Link>}>
+      <Card icon={Bookmark} title={`المدارس المفضلة (${favSchools.length})`} action={!readOnly && <Link href="/ecoles" className="text-primary font-bold hover:underline">إضافة مدارس</Link>}>
         {favSchools.length === 0 ? (
-          <EmptyState text="لم تضف أي مدرسة بعد. ننصح بقائمة من 5 مدارس: طموحة، واقعية وآمنة." href="/ecoles" cta="تصفح الدليل" />
+          <EmptyState readOnly={readOnly} text={readOnly ? "لا توجد مدارس مفضلة بعد." : "لم تضف أي مدرسة بعد. ننصح بقائمة من 5 مدارس: طموحة، واقعية وآمنة."} href="/ecoles" cta="تصفح الدليل" />
         ) : (
           <ul className="divide-y divide-slate-100">
             {favSchools.map((s) => {
@@ -224,14 +261,14 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
                   {status && (
                     <span className={`px-3 py-1.5 rounded-lg border text-sm font-bold ${eligibilityMeta[status].className}`}>{eligibilityMeta[status].label}</span>
                   )}
-                  <button
+                  {onRemoveFavorite && <button
                     type="button"
-                    onClick={() => toggle(s.id)}
+                    onClick={() => onRemoveFavorite(s.id)}
                     aria-label={`إزالة ${s.fr} من المفضلة`}
                     className="p-2.5 rounded-xl text-rose-600 hover:bg-rose-50 border border-rose-100 cursor-pointer print:hidden"
                   >
                     <Trash2 size={18} aria-hidden="true" />
-                  </button>
+                  </button>}
                 </li>
               );
             })}
@@ -239,7 +276,7 @@ export default function Dashboard({ accountsEnabled = false }: { accountsEnabled
         )}
       </Card>
 
-      <Card icon={ListChecks} title="خطة العمل" action={<Link href="/calendrier" className="text-primary font-bold hover:underline">فتح التقويم</Link>}>
+      <Card icon={ListChecks} title="خطة العمل" action={!readOnly && <Link href="/calendrier" className="text-primary font-bold hover:underline">فتح التقويم</Link>}>
         <div className="flex justify-between font-bold text-sm text-slate-600 mb-2">
           <span>نسبة الإنجاز</span>
           <span className="tabular-nums">{percent}%</span>

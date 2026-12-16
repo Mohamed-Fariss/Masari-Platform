@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/seo";
 import type { ReactNode } from "react";
 import { BedDouble, CalendarClock, CheckCircle2, ExternalLink, GraduationCap, HandCoins, Wallet } from "lucide-react";
 import PageShell, { Disclaimer } from "@/components/PageShell";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMeta({
   title: "المنحة والسكن الجامعي | مساري",
   description: "مبلغ المنحة الجامعية (minhaty)، شروطها ومواعيدها، السكن في الأحياء الجامعية (ONOUSC) ومنح الأقسام التحضيرية.",
-};
+  path: "/aides",
+});
 
 type Link = { label: string; url: string };
 
